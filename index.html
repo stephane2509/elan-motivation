@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fff8f1">
   <meta name="description" content="Un peu d'élan chaque jour : une pensée pour avancer à ton rythme.">
+  <meta name="elan-notifications-api" content="https://elan-daily-notifications.s28241732.workers.dev">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Élan">
@@ -14,12 +15,12 @@
   <link rel="icon" href="./assets/icons/elan.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./assets/icons/elan-192.png">
   <link rel="stylesheet" href="./assets/css/style.css">
-  <script src="./src/js/app.js" defer></script>
+  <script type="module" src="./src/js/app.js"></script>
 </head>
 <body class="bg-paper font-sans text-ink antialiased selection:bg-lime selection:text-ink pb-20 md:pb-0">
   <header class="sticky top-0 z-30 border-b border-ink/5 bg-paper/85 backdrop-blur-xl">
     <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8 lg:px-12">
-    <a class="flex items-center gap-2.5" href="#accueil" aria-label="Élan, accueil">
+    <a class="flex items-center gap-2.5" href="#accueil" aria-label="Élan, accueil" data-i18n-aria-label="homeAria">
       <span class="grid h-9 w-9 place-items-center rounded-xl bg-moss text-lime" aria-hidden="true">
         <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8">
           <path d="M5 18c5.8 0 10.4-4.3 13-12 1.4 8.2-2.6 14-9 14-1.6 0-3-.7-4-2Z" stroke-linecap="round" stroke-linejoin="round"/>
@@ -28,20 +29,20 @@
       </span>
       <span class="text-xl font-extrabold tracking-tight">élan<span class="text-moss">.</span></span>
     </a>
-    <nav class="hidden items-center gap-8 text-sm font-semibold text-ink/70 md:flex" aria-label="Navigation principale">
-      <a class="transition hover:text-moss" href="#citation">Aujourd'hui</a>
-      <a class="transition hover:text-moss" href="#historique">Historique</a>
-      <a class="transition hover:text-moss" href="#favoris">Favoris</a>
+    <nav class="hidden items-center gap-8 text-sm font-semibold text-ink/70 md:flex" aria-label="Navigation principale" data-i18n-aria-label="primaryNavAria">
+      <a class="transition hover:text-moss" href="#citation" data-i18n="navToday">Aujourd'hui</a>
+      <a class="transition hover:text-moss" href="#historique" data-i18n="navHistory">Historique</a>
+      <a class="transition hover:text-moss" href="#favoris" data-i18n="navFavorites">Favoris</a>
     </nav>
     <div class="flex items-center gap-2 sm:gap-3">
-      <button id="install-app" class="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-moss px-3 text-xs font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss sm:px-4" type="button" aria-label="Installer Élan sur cet appareil">
+      <button id="install-app" class="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-moss px-3 text-xs font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss sm:px-4" type="button" aria-label="Installer Élan sur cet appareil" data-i18n-aria-label="installAria">
         <svg viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
           <path d="M10 2.5v9m0 0 3.2-3.2M10 11.5 6.8 8.3M3.5 12.5v3A1.5 1.5 0 0 0 5 17h10a1.5 1.5 0 0 0 1.5-1.5v-3" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span class="sm:hidden">Installer</span>
-        <span class="hidden sm:inline">Installer l'app</span>
+        <span class="sm:hidden" data-i18n="installCompact">Installer</span>
+        <span class="hidden sm:inline" data-i18n="installFull">Installer l'app</span>
       </button>
-      <a href="#citation" class="hidden rounded-full bg-ink px-5 py-3 text-sm font-bold text-white transition hover:bg-moss md:inline-flex">Ma pensée du jour <span aria-hidden="true">↗</span></a>
+      <a href="#citation" class="hidden rounded-full bg-ink px-5 py-3 text-sm font-bold text-white transition hover:bg-moss md:inline-flex"><span data-i18n="headerCta">Ma pensée du jour</span> <span aria-hidden="true">↗</span></a>
     </div>
     </div>
   </header>
@@ -51,23 +52,23 @@
       <div>
         <div class="mb-7 inline-flex items-center gap-2 rounded-full border border-moss/15 bg-white/70 px-3.5 py-2 text-xs font-bold uppercase tracking-[0.14em] text-moss">
           <span class="h-2 w-2 rounded-full bg-moss"></span>
-          Un peu d'élan, chaque jour
+          <span data-i18n="heroBadge">Un peu d'élan, chaque jour</span>
         </div>
         <h1 class="max-w-2xl text-5xl font-extrabold leading-[1.05] tracking-[-0.055em] sm:text-6xl lg:text-[4.4rem]">
-          Avance à ton<br>rythme. <span class="font-serif font-medium italic text-moss">Un jour à la fois.</span>
+          <span data-i18n="heroTitleStart">Avance à ton</span><br><span data-i18n="heroTitleMiddle">rythme.</span> <span class="font-serif font-medium italic text-moss" data-i18n="heroTitleEnd">Un jour à la fois.</span>
         </h1>
         <p class="mt-6 max-w-lg text-base leading-7 text-muted sm:text-lg sm:leading-8">
-          Une pensée inspirante chaque jour, et un moment rien qu'à toi pour prendre le temps d'avancer.
+          <span data-i18n="heroDescription">Une pensée inspirante chaque jour, et un moment rien qu'à toi pour prendre le temps d'avancer.</span>
         </p>
         <a href="#citation" class="mt-8 inline-flex items-center gap-3 rounded-full bg-moss px-6 py-4 text-sm font-bold text-white shadow-lg shadow-moss/15 transition hover:-translate-y-0.5 hover:bg-ink">
-          Découvrir ma pensée du jour <span aria-hidden="true">↓</span>
+          <span data-i18n="heroButton">Découvrir ma pensée du jour</span> <span aria-hidden="true">↓</span>
         </a>
-        <p class="mt-5 text-sm font-semibold text-moss">Un petit pas aujourd'hui, et déjà quelque chose change.</p>
+        <p class="mt-5 text-sm font-semibold text-moss" data-i18n="heroCaption">Un petit pas aujourd'hui, et déjà quelque chose change.</p>
       </div>
 
       <div class="relative mx-auto w-full max-w-[560px]">
         <div class="absolute -right-3 -top-5 z-10 grid h-20 w-20 rotate-6 place-items-center rounded-full bg-lime text-center text-[10px] font-extrabold uppercase leading-4 tracking-widest text-moss shadow-lg sm:-right-5 sm:h-24 sm:w-24">
-          grandis<br>à ton<br>rythme
+          <span class="whitespace-pre-line" data-i18n="growBadge">Grandis à ton rythme</span>
         </div>
         <div class="hero-frame overflow-hidden rounded-[2rem] p-3 shadow-xl shadow-[#814c3517] sm:rounded-[2.5rem] sm:p-5">
           <div class="hero-art relative flex min-h-[350px] flex-col justify-between overflow-hidden rounded-[1.5rem] p-7 sm:min-h-[410px] sm:p-9">
@@ -78,16 +79,16 @@
             <div class="hero-hill hero-hill-back absolute bottom-[-18px] right-16 h-40 w-24 -rotate-12 rounded-t-full sm:right-24"></div>
             <div class="hero-sun absolute bottom-[168px] right-12 h-28 w-28 rounded-full sm:bottom-[195px] sm:right-20 sm:h-32 sm:w-32"></div>
             <div class="relative z-10 flex items-center justify-between">
-              <span class="rounded-full border border-white/50 bg-white/65 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-moss">Prendre le temps</span>
+              <span class="rounded-full border border-white/50 bg-white/65 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-moss" data-i18n="artPill">Prendre le temps</span>
               <span class="text-sm text-moss" aria-hidden="true">✳</span>
             </div>
             <div class="relative z-10 max-w-[190px]">
-              <p class="font-serif text-3xl italic leading-tight text-[#352c32] sm:text-4xl">Un pas à la fois.</p>
-              <p class="mt-4 text-xs font-bold uppercase tracking-[0.14em] text-[#654b4d]">Ton espace pour grandir</p>
+              <p class="font-serif text-3xl italic leading-tight text-[#352c32] sm:text-4xl" data-i18n="artTitle">Un pas à la fois.</p>
+              <p class="mt-4 text-xs font-bold uppercase tracking-[0.14em] text-[#654b4d]" data-i18n="artCaption">Ton espace pour grandir</p>
             </div>
           </div>
           <p class="flex items-center justify-between px-1 pt-4 text-xs font-semibold text-moss">
-            <span>Respire. Tu es déjà en chemin.</span><span aria-hidden="true">✦</span>
+            <span data-i18n="artFooter">Respire. Tu es déjà en chemin.</span><span aria-hidden="true">✦</span>
           </p>
         </div>
       </div>
@@ -110,25 +111,44 @@
         </div>
         <div class="mt-10 flex flex-wrap items-center justify-between gap-5 border-t border-white/15 pt-6">
           <div class="flex flex-wrap gap-2.5">
-            <button id="copy-quote" class="rounded-full bg-white px-4 py-2.5 text-xs font-bold text-ink transition hover:bg-lime" type="button">Copier</button>
-            <button id="share-quote" class="rounded-full border border-white/20 px-4 py-2.5 text-xs font-bold text-white transition hover:border-lime hover:text-lime" type="button">Partager</button>
+            <button id="copy-quote" class="rounded-full bg-white px-4 py-2.5 text-xs font-bold text-ink transition hover:bg-lime" type="button" data-i18n="copy">Copier</button>
+            <button id="share-quote" class="rounded-full border border-white/20 px-4 py-2.5 text-xs font-bold text-white transition hover:border-lime hover:text-lime" type="button" data-i18n="share">Partager</button>
             <button id="favorite-quote" class="rounded-full border border-white/20 px-4 py-2.5 text-xs font-bold text-white transition hover:border-lime hover:text-lime" type="button" aria-pressed="false"></button>
           </div>
           <p id="quote-status" class="text-xs font-medium text-white/55" role="status" aria-live="polite">À garder près de soi.</p>
         </div>
 
+        <div id="notification-panel" class="notification-panel mt-8 hidden rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5">
+          <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div class="max-w-xl">
+              <p class="text-sm font-bold" data-i18n="notificationsTitle">Une pensée pour bien commencer</p>
+              <p class="mt-1 text-xs leading-5 text-white/60" data-i18n="notificationsDescription">Reçois un petit mot chaque matin, à l'heure locale de ton téléphone.</p>
+            </div>
+            <div class="flex flex-wrap items-end gap-3">
+              <label class="grid gap-1.5 text-xs font-semibold text-white/75">
+                <span data-i18n="notificationsTime">Heure du rappel</span>
+                <input id="notification-time" class="h-10 rounded-xl border border-white/15 bg-white/10 px-3 text-sm text-white [color-scheme:dark] focus-visible:outline-2 focus-visible:outline-lime" type="time" value="09:00" required>
+              </label>
+              <button id="notification-enable" class="rounded-full bg-lime px-4 py-3 text-xs font-extrabold text-ink transition hover:-translate-y-0.5 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime" type="button" data-i18n="notificationsEnable">Recevoir ma pensée du matin</button>
+              <button id="notification-disable" class="hidden rounded-full border border-white/20 px-4 py-3 text-xs font-bold text-white/80 transition hover:border-lime hover:text-lime focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime" type="button" data-i18n="notificationsDisable">Désactiver les rappels</button>
+            </div>
+          </div>
+          <p id="notification-status" class="mt-4 text-xs text-white/60" role="status" aria-live="polite"></p>
+          <p class="mt-2 text-[11px] leading-5 text-white/40" data-i18n="notificationsPrivacy">Tu peux arrêter les rappels quand tu veux. Aucun compte n'est nécessaire.</p>
+        </div>
+
         <div id="daily-ritual" class="mt-8 flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div>
-            <p class="text-sm font-bold">Ton petit rituel du jour</p>
-            <p class="mt-1 text-xs text-white/55">Une minute pour toi, c'est déjà beaucoup.</p>
+            <p class="text-sm font-bold" data-i18n="ritualTitle">Ton petit rituel du jour</p>
+            <p class="mt-1 text-xs text-white/55" data-i18n="ritualDescription">Une minute pour toi, c'est déjà beaucoup.</p>
           </div>
           <button id="ritual-button" class="inline-flex items-center justify-center gap-2 self-start rounded-full border border-lime/50 px-4 py-2.5 text-xs font-bold text-lime transition hover:bg-lime hover:text-ink sm:self-auto" type="button" aria-pressed="false"></button>
         </div>
 
         <div id="date-navigation" class="mt-8 hidden flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5">
-          <button id="previous-day" class="rounded-full border border-white/20 px-4 py-2.5 text-xs font-bold text-white transition hover:border-lime hover:text-lime" type="button">← Jour précédent</button>
-          <button id="back-today" class="hidden rounded-full px-4 py-2.5 text-xs font-bold text-lime transition hover:bg-white/10" type="button">Revenir à aujourd'hui</button>
-          <button id="next-day" class="rounded-full border border-white/20 px-4 py-2.5 text-xs font-bold text-white transition hover:border-lime hover:text-lime disabled:cursor-not-allowed disabled:opacity-35" type="button">Jour suivant →</button>
+          <button id="previous-day" class="rounded-full border border-white/20 px-4 py-2.5 text-xs font-bold text-white transition hover:border-lime hover:text-lime" type="button" data-i18n="previousDay">← Jour précédent</button>
+          <button id="back-today" class="hidden rounded-full px-4 py-2.5 text-xs font-bold text-lime transition hover:bg-white/10" type="button" data-i18n="backToday">Revenir à aujourd'hui</button>
+          <button id="next-day" class="rounded-full border border-white/20 px-4 py-2.5 text-xs font-bold text-white transition hover:border-lime hover:text-lime disabled:cursor-not-allowed disabled:opacity-35" type="button" data-i18n="nextDay">Jour suivant →</button>
         </div>
       </div>
     </section>
@@ -136,22 +156,22 @@
     <section id="historique" class="mx-auto max-w-7xl scroll-mt-24 px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
       <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
-          <p class="text-xs font-bold uppercase tracking-[0.2em] text-moss">Ton journal d'inspiration</p>
-          <h2 class="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Chaque jour fait partie du chemin.</h2>
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-moss" data-i18n="historyEyebrow">Ton journal d'inspiration</p>
+          <h2 class="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl" data-i18n="historyHeading">Chaque jour fait partie du chemin.</h2>
         </div>
-        <p class="max-w-sm text-sm leading-6 text-muted">Retrouve les mots qui t'ont accompagné depuis ton premier jour avec Élan.</p>
+        <p class="max-w-sm text-sm leading-6 text-muted" data-i18n="historyDescription">Retrouve les mots qui t'ont accompagné depuis ton premier jour avec Élan.</p>
       </div>
       <div id="history-list" class="mt-8 grid gap-4 md:grid-cols-2" aria-live="polite"></div>
-      <button id="load-older" class="mt-6 rounded-full border border-ink/10 bg-white px-5 py-3 text-xs font-bold text-ink transition hover:border-moss hover:text-moss" type="button">Remonter dans mon histoire</button>
-      <p id="empty-history" class="mt-5 hidden text-sm text-muted">Ton histoire commence aujourd'hui. La pensée du jour y trouvera sa place demain.</p>
+      <button id="load-older" class="mt-6 rounded-full border border-ink/10 bg-white px-5 py-3 text-xs font-bold text-ink transition hover:border-moss hover:text-moss" type="button" data-i18n="historyLoad">Remonter dans mon histoire</button>
+      <p id="empty-history" class="mt-5 hidden text-sm text-muted" data-i18n="historyEmpty">Ton histoire commence aujourd'hui. La pensée du jour y trouvera sa place demain.</p>
     </section>
 
     <section id="favoris" class="scroll-mt-24 border-t border-ink/10 bg-white/60 px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
       <div class="mx-auto max-w-7xl">
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p class="text-xs font-bold uppercase tracking-[0.2em] text-moss">Ta collection personnelle</p>
-            <h2 class="mt-3 text-3xl font-extrabold tracking-tight">À relire les jours gris.</h2>
+            <p class="text-xs font-bold uppercase tracking-[0.2em] text-moss" data-i18n="favoritesEyebrow">Ta collection personnelle</p>
+            <h2 class="mt-3 text-3xl font-extrabold tracking-tight" data-i18n="favoritesHeading">À relire les jours gris.</h2>
           </div>
           <span id="favorite-count" class="rounded-full bg-[#e9eee4] px-3 py-1.5 text-xs font-bold text-moss">0 favori</span>
         </div>
@@ -163,21 +183,21 @@
   <footer class="border-t border-ink/10 px-5 py-7 sm:px-8 lg:px-12">
     <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 text-xs font-medium text-muted sm:flex-row">
       <a href="#accueil" class="text-base font-extrabold tracking-tight text-ink">élan<span class="text-moss">.</span></a>
-      <p>Ta journée t'appartient.</p>
-      <p>Un jour à la fois.</p>
+      <p data-i18n="footerFirst">Ta journée t'appartient.</p>
+      <p data-i18n="footerSecond">Un jour à la fois.</p>
     </div>
   </footer>
 
-  <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-paper/95 px-3 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 shadow-[0_-8px_24px_rgba(32,37,31,0.06)] backdrop-blur-xl md:hidden" aria-label="Navigation mobile">
+  <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-paper/95 px-3 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 shadow-[0_-8px_24px_rgba(32,37,31,0.06)] backdrop-blur-xl md:hidden" aria-label="Navigation mobile" data-i18n-aria-label="mobileNavAria">
     <div class="mx-auto grid max-w-md grid-cols-3">
       <a href="#citation" class="flex flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-bold text-moss focus-visible:outline-2 focus-visible:outline-moss">
-        <span class="text-lg leading-none" aria-hidden="true">✳</span><span>Aujourd'hui</span>
+        <span class="text-lg leading-none" aria-hidden="true">✳</span>        <span data-i18n="navToday">Aujourd'hui</span>
       </a>
       <a href="#historique" class="flex flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-semibold text-muted focus-visible:outline-2 focus-visible:outline-moss">
-        <span class="text-lg leading-none" aria-hidden="true">↶</span><span>Historique</span>
+        <span class="text-lg leading-none" aria-hidden="true">↶</span><span data-i18n="navHistory">Historique</span>
       </a>
       <a href="#favoris" class="flex flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-semibold text-muted focus-visible:outline-2 focus-visible:outline-moss">
-        <span class="text-lg leading-none" aria-hidden="true">♡</span><span>Favoris</span>
+        <span class="text-lg leading-none" aria-hidden="true">♡</span><span data-i18n="navFavorites">Favoris</span>
       </a>
     </div>
   </nav>
@@ -186,16 +206,16 @@
     <div class="p-7 sm:p-8">
       <div class="flex items-start justify-between gap-4">
         <div>
-          <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-moss">Élan, partout avec toi</p>
-          <h2 class="mt-3 text-2xl font-extrabold tracking-tight">Garde ton rendez-vous à portée de main.</h2>
+          <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-moss" data-i18n="installKicker">Élan, partout avec toi</p>
+          <h2 class="mt-3 text-2xl font-extrabold tracking-tight" data-i18n="installTitle">Garde ton rendez-vous à portée de main.</h2>
         </div>
-        <button id="close-install-dialog" class="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ink/10 text-lg text-muted transition hover:text-ink focus-visible:outline-2 focus-visible:outline-moss" type="button" aria-label="Fermer">×</button>
+        <button id="close-install-dialog" class="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ink/10 text-lg text-muted transition hover:text-ink focus-visible:outline-2 focus-visible:outline-moss" type="button" aria-label="Fermer" data-i18n-aria-label="installClose">×</button>
       </div>
-      <p class="mt-4 text-sm leading-6 text-muted">Ajoute Élan à ton écran d'accueil et retrouve ton petit rituel en un geste, même sans réseau.</p>
+      <p class="mt-4 text-sm leading-6 text-muted" data-i18n="installDescription">Ajoute Élan à ton écran d'accueil et retrouve ton petit rituel en un geste, même sans réseau.</p>
       <ol class="mt-6 space-y-3 text-sm leading-6">
-        <li class="rounded-2xl bg-white p-4"><strong>iPhone / iPad :</strong> touche <strong>Partager</strong>, puis <strong>Sur l'écran d'accueil</strong>.</li>
-        <li class="rounded-2xl bg-white p-4"><strong>Android :</strong> ouvre le menu <strong>⋮</strong>, puis choisis <strong>Installer l'application</strong> ou <strong>Ajouter à l'écran d'accueil</strong>.</li>
-        <li class="rounded-2xl bg-white p-4"><strong>Ordinateur :</strong> utilise l'icône d'installation dans la barre d'adresse, si elle est proposée.</li>
+        <li class="rounded-2xl bg-white p-4" data-i18n="installIos">iPhone / iPad : touche Partager, puis Sur l'écran d'accueil.</li>
+        <li class="rounded-2xl bg-white p-4" data-i18n="installAndroid">Android : ouvre le menu ⋮, puis choisis Installer l'application ou Ajouter à l'écran d'accueil.</li>
+        <li class="rounded-2xl bg-white p-4" data-i18n="installDesktop">Ordinateur : utilise l'icône d'installation dans la barre d'adresse, si elle est proposée.</li>
       </ol>
     </div>
   </dialog>

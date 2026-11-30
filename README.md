@@ -24,3 +24,19 @@ Pour modifier le design et régénérer le CSS Tailwind, installe les dépendanc
 ## Citations et historique
 
 Une pensée déterministe est générée localement pour chaque date. La même date donne toujours la même citation. Le générateur combine des modèles et des banques de phrases, sans API. À la première visite, la date de départ du journal est enregistrée dans le navigateur. L'historique de chaque personne commence ce jour-là et s'enrichit ensuite au fil des jours ; les favoris et le rituel sont eux aussi conservés sur son appareil.
+
+## Rappels quotidiens
+
+L'envoi quand le site est fermé nécessite un Worker Cloudflare et une base D1. L'interface de rappel reste cachée tant que l'URL de l'API n'est pas renseignée. Les rappels utilisent l'heure et le fuseau du téléphone, et les notifications Web nécessitent l'autorisation de la personne. Sur iPhone/iPad, il faut iOS 16.4 ou ultérieur et ajouter Élan à l'écran d'accueil avant l'activation. Le navigateur doit également prendre en charge les notifications Push.
+
+### Déployer le service Cloudflare
+
+1. Crée un compte Cloudflare gratuit, puis ouvre PowerShell dans `notifications-api`.
+2. Connecte Wrangler avec `npx.cmd wrangler login`.
+3. Crée la base avec `npx.cmd wrangler d1 create elan-notifications`. Copie l'identifiant affiché dans `wrangler.jsonc`, dans le champ `database_id` de la base D1.
+4. Applique le schéma distant avec `npm.cmd run db:remote`.
+5. Génère des clés VAPID avec `npm.cmd run vapid:keys`. Garde la sortie privée et ne la partage pas. Enregistre chaque valeur avec `npx.cmd wrangler secret put VAPID_PUBLIC_KEY` puis `npx.cmd wrangler secret put VAPID_PRIVATE_KEY`; colle la valeur correspondante lorsque Wrangler la demande.
+6. Déploie avec `npm.cmd run deploy` et copie l'adresse `workers.dev` affichée.
+7. Dans `index.html`, renseigne cette adresse dans le `content` de `<meta name="elan-notifications-api">`, puis republie le site sur GitHub Pages.
+
+Après publication, ouvre Élan en HTTPS, active le rappel et choisis l'heure. Les tâches planifiées tournent toutes les cinq minutes : la notification peut donc arriver avec quelques minutes de décalage. Le forfait gratuit Cloudflare a des quotas et n'est pas illimité. Pour les tests du Worker, lance `npm.cmd test`; `npm.cmd run db:local` prépare sa base D1 locale.

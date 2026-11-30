@@ -1,12 +1,13 @@
 "use strict";
 
-const CACHE_NAME = "elan-pwa-v1";
+const CACHE_NAME = "elan-pwa-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./assets/css/style.css",
   "./src/js/app.js",
+  "./src/js/i18n.js",
   "./assets/icons/elan.svg",
   "./assets/icons/elan-192.png",
   "./assets/icons/elan-512.png"
@@ -18,6 +19,49 @@ self.addEventListener("install", (event) => {
       .then((cache) => cache.addAll(APP_SHELL))
       .then(() => self.skipWaiting())
   );
+});
+
+self.addEventListener("push", (event) => {
+  let message = {};
+  try {
+    message = event.data ? event.data.json() : {};
+  } catch (error) {
+    console.error("Le contenu de la notification n'est pas valide :", error);
+  }
+
+  const title = typeof message.title === "string" ? message.title : "Élan";
+  const body = typeof message.body === "string" ? message.body : "Un nouveau jour, une nouvelle possibilité.";
+  const url = typeof message.url === "string" ? message.url : "./#citation";
+
+  event.waitUntil(self.registration.showNotification(title, {
+    body,
+    icon: "./assets/icons/elan-192.png",
+    badge: "./assets/icons/elan-192.png",
+    tag: "elan-daily-thought",
+    renotify: false,
+    data: { url }
+  }));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const fallback = new URL("./#citation", self.registration.scope).href;
+  let targetUrl = fallback;
+  try {
+    const candidate = new URL(event.notification.data && event.notification.data.url, self.registration.scope);
+    if (candidate.origin === self.location.origin) targetUrl = candidate.href;
+  } catch (error) {
+    console.error("Le lien de la notification n'est pas valide :", error);
+  }
+
+  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+    const existing = clients.find((client) => client.url.startsWith(self.registration.scope));
+    if (existing) {
+      existing.navigate(targetUrl);
+      return existing.focus();
+    }
+    return self.clients.openWindow(targetUrl);
+  }));
 });
 
 self.addEventListener("activate", (event) => {

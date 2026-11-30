@@ -1,0 +1,19 @@
+{
+  "name": "elan-notifications-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:local": "wrangler d1 migrations apply elan-notifications --local",
+    "db:remote": "wrangler d1 migrations apply elan-notifications --remote",
+    "vapid:keys": "node ./scripts/generate-vapid-keys.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@block65/webcrypto-web-push": "^2.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.128.0"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "elan-daily-notifications",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-30",
+  "vars": {
+    "ALLOWED_ORIGIN": "https://stephane2509.github.io",
+    "VAPID_SUBJECT": "https://github.com/stephane2509"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "elan-notifications",
+      "database_id": "233c981d-f998-4264-844f-e5c35f53fd64",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  }
+}

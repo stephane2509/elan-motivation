@@ -2,6 +2,7 @@
   "name": "elan-motivation",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "build": "npm run build:css",
     "build:css": "tailwindcss -i ./src/css/input.css -o ./assets/css/style.css --minify"

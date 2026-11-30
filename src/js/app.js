@@ -1,13 +1,25 @@
-"use strict";
+import {
+  applyTranslations,
+  generateLocalizedQuote,
+  getTranslations,
+  resolveLanguage
+} from "./i18n.js";
 
 const DAY_MS = 86400000;
 const HISTORY_PAGE_SIZE = 8;
 const STORAGE_KEYS = {
   favorites: "elan-offline-favorites-v1",
   ritual: "elan-offline-ritual-v1",
-  firstUse: "elan-first-use-v1"
+  firstUse: "elan-first-use-v1",
+  notificationId: "elan-notification-id-v1",
+  notificationTime: "elan-notification-time-v1"
 };
+const language = resolveLanguage(navigator.language);
+const labels = getTranslations(language);
+const notificationApi = document.querySelector('meta[name="elan-notifications-api"]').content.trim().replace(/\/+$/, "");
 let toastTimer;
+
+applyTranslations(language);
 
 const phrases = {
   obstacles: [
@@ -276,12 +288,16 @@ function generateQuote(date) {
 }
 
 function formatLongDate(date) {
-  return new Intl.DateTimeFormat("fr-FR", {
+  return new Intl.DateTimeFormat(language, {
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric"
   }).format(date);
+}
+
+function quoteFor(date) {
+  return generateLocalizedQuote(date, language);
 }
 
 function readFirstUseDate() {
@@ -344,7 +360,7 @@ function persistFavorites() {
 function updateFavoriteButton(quote) {
   const button = document.getElementById("favorite-quote");
   const isSaved = favoriteDates.includes(quote.dateKey);
-  button.textContent = isSaved ? "♥ Dans mes favoris" : "♡ Garder cette pensée";
+  button.textContent = isSaved ? labels.favoriteSaved : labels.favoriteSave;
   button.setAttribute("aria-pressed", String(isSaved));
   button.classList.toggle("border-lime", isSaved);
   button.classList.toggle("text-lime", isSaved);
@@ -352,10 +368,10 @@ function updateFavoriteButton(quote) {
 
 function renderSelectedQuote() {
   const isToday = toDateKey(selectedDate) === todayKey;
-  const quote = generateQuote(selectedDate);
+  const quote = quoteFor(selectedDate);
   const dateElement = document.getElementById("quote-date");
   const quoteText = document.getElementById("quote-text");
-  document.getElementById("quote-heading").textContent = isToday ? "Ta pensée du jour" : "Un moment de ton histoire";
+  document.getElementById("quote-heading").textContent = isToday ? labels.quoteToday : labels.quotePast;
   dateElement.textContent = formatLongDate(selectedDate);
   dateElement.dateTime = quote.dateKey;
   document.getElementById("quote-category").textContent = quote.category;
@@ -363,10 +379,8 @@ function renderSelectedQuote() {
   quoteText.classList.remove("quote-enter");
   void quoteText.offsetWidth;
   quoteText.classList.add("quote-enter");
-  document.getElementById("quote-author").textContent = "— " + quote.author;
-  document.getElementById("quote-status").textContent = isToday
-    ? "Prends ce moment pour toi."
-    : "Retrouvée dans ton journal.";
+  document.getElementById("quote-author").textContent = "— " + (language === "fr" ? labels.quoteAuthor : quote.author);
+  document.getElementById("quote-status").textContent = isToday ? labels.quoteStatusToday : labels.quoteStatusPast;
   document.getElementById("daily-ritual").classList.toggle("hidden", !isToday);
   updateFavoriteButton(quote);
   updateDateNavigation();
@@ -398,7 +412,7 @@ function selectDate(date) {
 }
 
 function historyCard(date) {
-  const quote = generateQuote(date);
+  const quote = quoteFor(date);
   const card = document.createElement("article");
   card.className = "flex flex-col justify-between gap-5 rounded-3xl border border-ink/5 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg sm:flex-row sm:items-center sm:p-6";
 
@@ -438,7 +452,7 @@ function renderHistory() {
 }
 
 function favoriteCard(date) {
-  const quote = generateQuote(date);
+  const quote = quoteFor(date);
   const card = document.createElement("article");
   card.className = "flex min-h-[220px] flex-col justify-between rounded-3xl border border-ink/5 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg";
   const dateLabel = document.createElement("p");
@@ -472,10 +486,10 @@ function renderFavorites() {
   } else {
     const empty = document.createElement("p");
     empty.className = "col-span-full rounded-2xl border border-dashed border-ink/15 bg-white/70 px-6 py-8 text-sm text-muted";
-    empty.textContent = "Garde une citation avec le bouton cœur pour la retrouver ici.";
+    empty.textContent = labels.favoritesEmpty;
     list.replaceChildren(empty);
   }
-  document.getElementById("favorite-count").textContent = dates.length + (dates.length > 1 ? " favoris" : " favori");
+  document.getElementById("favorite-count").textContent = dates.length + " " + (dates.length > 1 ? labels.favoriteCountMany : labels.favoriteCountOne);
 }
 
 function toggleFavorite() {
@@ -488,7 +502,7 @@ function toggleFavorite() {
     favoriteDates = alreadySaved ? [...favoriteDates, quoteDate] : favoriteDates.filter((date) => date !== quoteDate);
     return;
   }
-  updateFavoriteButton(generateQuote(selectedDate));
+  updateFavoriteButton(quoteFor(selectedDate));
   renderFavorites();
   showToast(alreadySaved ? "Retirée de tes favoris." : "Ajoutée à tes favoris.");
 }
@@ -498,7 +512,7 @@ function quoteToShare(quote) {
 }
 
 async function copyQuote() {
-  const text = quoteToShare(generateQuote(selectedDate));
+  const text = quoteToShare(quoteFor(selectedDate));
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(text);
@@ -524,14 +538,14 @@ async function copyQuote() {
 }
 
 async function shareQuote() {
-  const quote = generateQuote(selectedDate);
+  const quote = quoteFor(selectedDate);
   if (!navigator.share) {
     await copyQuote();
     return;
   }
   try {
     await navigator.share({
-      title: "Ma pensée du jour — Élan",
+      title: labels.headerCta + " — Élan",
       text: quoteToShare(quote)
     });
   } catch (error) {
@@ -548,7 +562,7 @@ function updateRitualButton() {
     showToast("Le stockage local est indisponible sur cet appareil.");
   }
   button.setAttribute("aria-pressed", String(completed));
-  button.textContent = completed ? "✓ Mon moment est pris" : "○ J'ai pris ce moment";
+  button.textContent = completed ? labels.ritualDone : labels.ritualButton;
   button.classList.toggle("bg-lime", completed);
   button.classList.toggle("text-ink", completed);
 }
@@ -570,10 +584,215 @@ function toggleRitual() {
   }
 }
 
+const notificationPanel = document.getElementById("notification-panel");
+const notificationTimeInput = document.getElementById("notification-time");
+const notificationEnableButton = document.getElementById("notification-enable");
+const notificationDisableButton = document.getElementById("notification-disable");
+const notificationStatus = document.getElementById("notification-status");
+
+function setNotificationStatus(message) {
+  notificationStatus.textContent = message;
+}
+
+function setNotificationEnabled(enabled) {
+  notificationEnableButton.classList.toggle("hidden", enabled);
+  notificationDisableButton.classList.toggle("hidden", !enabled);
+}
+
+function isStandaloneApp() {
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+
+function isAppleMobileDevice() {
+  return /iPhone|iPad|iPod/.test(navigator.userAgent)
+    || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
+function createNotificationId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+function decodeApplicationServerKey(key) {
+  const padded = key.replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(padded + "=".repeat((4 - padded.length % 4) % 4));
+  return Uint8Array.from(raw, (character) => character.charCodeAt(0));
+}
+
+function notificationTimeMessage(key) {
+  return labels[key].replace("{time}", notificationTimeInput.value);
+}
+
+async function getNotificationConfig() {
+  const response = await fetch(`${notificationApi}/api/v1/config`, {
+    headers: { Accept: "application/json" },
+    cache: "no-store",
+    credentials: "omit"
+  });
+  if (!response.ok) throw new Error("Notification service configuration unavailable");
+  const config = await response.json();
+  if (typeof config.applicationServerKey !== "string" || !config.applicationServerKey) {
+    throw new Error("Notification service has no VAPID public key");
+  }
+  return config;
+}
+
+async function saveNotificationSubscription(subscription) {
+  let subscriptionId = localStorage.getItem(STORAGE_KEYS.notificationId);
+  if (!subscriptionId) {
+    subscriptionId = createNotificationId();
+    localStorage.setItem(STORAGE_KEYS.notificationId, subscriptionId);
+  }
+
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  const response = await fetch(`${notificationApi}/api/v1/subscriptions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    credentials: "omit",
+    body: JSON.stringify({
+      id: subscriptionId,
+      subscription: subscription.toJSON(),
+      time: notificationTimeInput.value,
+      timeZone,
+      language
+    })
+  });
+  if (!response.ok) throw new Error("Notification subscription could not be saved");
+  localStorage.setItem(STORAGE_KEYS.notificationTime, notificationTimeInput.value);
+  return subscriptionId;
+}
+
+async function subscribeToDailyThought() {
+  if (!notificationApi) {
+    setNotificationStatus(labels.notificationsNotReady);
+    return;
+  }
+  if (!("Notification" in window) || !("PushManager" in window) || !("serviceWorker" in navigator)) {
+    setNotificationStatus(labels.notificationsUnsupported);
+    return;
+  }
+  if (isAppleMobileDevice() && !isStandaloneApp()) {
+    setNotificationStatus(labels.notificationsInstallFirst);
+    return;
+  }
+  if (!notificationTimeInput.value || !/^\d{2}:\d{2}$/.test(notificationTimeInput.value)) {
+    setNotificationStatus(labels.notificationsError);
+    return;
+  }
+
+  try {
+    const permissionRequest = Notification.permission === "granted"
+      ? Promise.resolve("granted")
+      : Notification.requestPermission();
+    const permission = await permissionRequest;
+    if (permission !== "granted") {
+      setNotificationStatus(permission === "denied" ? labels.notificationsDenied : labels.notificationsError);
+      return;
+    }
+
+    const registration = await navigator.serviceWorker.ready;
+    const config = await getNotificationConfig();
+    let subscription = await registration.pushManager.getSubscription();
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: decodeApplicationServerKey(config.applicationServerKey)
+      });
+    }
+
+    await saveNotificationSubscription(subscription);
+    setNotificationEnabled(true);
+    setNotificationStatus(notificationTimeMessage("notificationsEnabled"));
+  } catch (error) {
+    console.error("Impossible d'activer les rappels quotidiens :", error);
+    setNotificationStatus(labels.notificationsError);
+  }
+}
+
+async function unsubscribeFromDailyThought() {
+  try {
+    const registration = await navigator.serviceWorker.ready;
+    const subscription = await registration.pushManager.getSubscription();
+    const subscriptionId = localStorage.getItem(STORAGE_KEYS.notificationId);
+    let serverRemoved = true;
+
+    if (subscription) {
+      try {
+        await subscription.unsubscribe();
+      } catch (error) {
+        console.error("Impossible de supprimer l'abonnement local :", error);
+      }
+    }
+
+    if (subscriptionId && notificationApi) {
+      try {
+        const response = await fetch(`${notificationApi}/api/v1/subscriptions/${encodeURIComponent(subscriptionId)}`, {
+          method: "DELETE",
+          credentials: "omit"
+        });
+        serverRemoved = response.ok || response.status === 404;
+        if (!serverRemoved) console.error("Le serveur n'a pas pu supprimer le rappel :", response.status);
+      } catch (error) {
+        serverRemoved = false;
+        console.error("Le serveur n'a pas pu supprimer le rappel :", error);
+      }
+    }
+
+    localStorage.removeItem(STORAGE_KEYS.notificationId);
+    localStorage.removeItem(STORAGE_KEYS.notificationTime);
+    setNotificationEnabled(false);
+    setNotificationStatus(serverRemoved
+      ? labels.notificationsDisabled
+      : `${labels.notificationsDisabled} ${labels.notificationsError}`);
+  } catch (error) {
+    console.error("Impossible de désactiver les rappels quotidiens :", error);
+    setNotificationStatus(labels.notificationsError);
+  }
+}
+
+function initializeNotificationPanel() {
+  if (!notificationApi) return;
+  notificationPanel.classList.remove("hidden");
+
+  try {
+    const savedTime = localStorage.getItem(STORAGE_KEYS.notificationTime);
+    if (savedTime && /^\d{2}:\d{2}$/.test(savedTime)) notificationTimeInput.value = savedTime;
+    const savedId = localStorage.getItem(STORAGE_KEYS.notificationId);
+    if (savedId && "Notification" in window && Notification.permission === "granted") {
+      setNotificationEnabled(true);
+      setNotificationStatus(notificationTimeMessage("notificationsEnabled"));
+    }
+  } catch (error) {
+    console.error("Impossible de lire les préférences de rappel :", error);
+    setNotificationStatus(labels.notificationsError);
+  }
+
+  notificationEnableButton.addEventListener("click", subscribeToDailyThought);
+  notificationDisableButton.addEventListener("click", unsubscribeFromDailyThought);
+  notificationTimeInput.addEventListener("change", async () => {
+    if (notificationDisableButton.classList.contains("hidden")) return;
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.getSubscription();
+      if (!subscription) throw new Error("No active push subscription");
+      await saveNotificationSubscription(subscription);
+      setNotificationStatus(notificationTimeMessage("notificationsEnabled"));
+    } catch (error) {
+      console.error("Impossible de mettre à jour l'heure du rappel :", error);
+      setNotificationStatus(labels.notificationsError);
+    }
+  });
+}
+
+initializeNotificationPanel();
+
 const installButton = document.getElementById("install-app");
 const installDialog = document.getElementById("install-dialog");
 
-if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) {
+if (isStandaloneApp()) {
   document.documentElement.classList.add("is-installed");
   installButton.classList.add("hidden");
 }
