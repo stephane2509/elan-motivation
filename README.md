@@ -23,7 +23,7 @@ Pour modifier le design et régénérer le CSS Tailwind, installe les dépendanc
 
 ## Citations et historique
 
-Une réflexion originale est générée localement pour chaque date, dans la langue du navigateur, autour du temps, des paroles, de l'intégrité et des relations. Elle s'inspire de thèmes universels de sagesse sans reprendre de passages bibliques. La même date donne toujours le même texte, sur le site comme dans la notification. Le cycle contient 500 combinaisons par langue avant de recommencer. À la première visite, la date de départ du journal est enregistrée dans le navigateur. L'historique de chaque personne commence ce jour-là et s'enrichit ensuite au fil des jours ; les favoris et le rituel sont eux aussi conservés sur son appareil.
+Une réflexion originale est générée localement pour chaque date, dans la langue du navigateur, autour de huit thèmes de sagesse et de vie. Elle s'inspire de principes universels sans reprendre de passages bibliques. Chaque pensée associe une idée, un éclairage et une question choisis parmi 40 formulations par langue : cela crée 64 000 combinaisons avant qu'un texte complet puisse revenir, soit environ 175 ans. La même date donne toujours le même texte, sur le site comme dans la notification. À la première visite, la date de départ du journal est enregistrée dans le navigateur. L'historique de chaque personne commence ce jour-là et s'enrichit ensuite au fil des jours ; les favoris et le rituel sont eux aussi conservés sur son appareil.
 
 ## Rappels quotidiens
 

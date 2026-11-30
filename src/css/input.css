@@ -36,6 +36,12 @@
   background: linear-gradient(160deg, #74a66e, #3b795c);
 }
 
+.quote-section {
+  background:
+    radial-gradient(ellipse at 82% 8%, rgb(255 200 107 / 9%), transparent 36%),
+    linear-gradient(135deg, #1b342e, #24453a 52%, #1a342e);
+}
+
 .hero-sun {
   background: #ffd273;
   box-shadow: 0 0 72px 18px rgb(255 210 115 / 45%);
@@ -48,6 +54,7 @@
 
 .quote-glow {
   background: radial-gradient(circle, rgb(255 200 107 / 18%), transparent 68%);
+  animation: glow-drift 18s ease-in-out infinite alternate;
 }
 
 .quote-enter {
@@ -61,6 +68,11 @@
 
 @keyframes orbit-drift {
   to { transform: rotate(360deg); }
+}
+
+@keyframes glow-drift {
+  from { transform: translate3d(0, 0, 0) scale(0.9); }
+  to { transform: translate3d(-28px, 22px, 0) scale(1.05); }
 }
 
 @keyframes quote-enter {
@@ -79,6 +91,7 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-sun,
   .hero-orbit,
+  .quote-glow,
   .quote-enter {
     animation: none;
   }

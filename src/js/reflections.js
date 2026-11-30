@@ -1,4 +1,6 @@
-export const quoteThemes = {
+import { additionalQuoteThemes } from "./reflection-expansions.js";
+
+const baseQuoteThemes = {
   fr: [
     {
       category: "Le temps",
@@ -636,3 +638,10 @@ export const quoteThemes = {
     }
   ]
 };
+
+export const quoteThemes = Object.fromEntries(
+  Object.keys(baseQuoteThemes).map((language) => [
+    language,
+    [...baseQuoteThemes[language], ...additionalQuoteThemes[language]]
+  ])
+);

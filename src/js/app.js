@@ -3,7 +3,7 @@ import {
   generateLocalizedQuote,
   getTranslations,
   resolveLanguage
-} from "./i18n.js?v=4";
+} from "./i18n.js?v=5";
 
 const DAY_MS = 86400000;
 const HISTORY_PAGE_SIZE = 8;

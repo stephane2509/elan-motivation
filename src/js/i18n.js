@@ -9,7 +9,7 @@ const translations = {
     installCompact: "Installer", installFull: "Installer l'app", installAria: "Installer Élan sur cet appareil",
     headerCta: "Ma pensée du jour", heroBadge: "Un peu d'élan, chaque jour",
     heroTitleStart: "Avance à ton", heroTitleMiddle: "rythme.", heroTitleEnd: "Un jour à la fois.",
-    heroDescription: "Une pensée inspirante chaque jour, et un moment rien qu'à toi pour prendre le temps d'avancer.",
+    heroDescription: "Des réflexions originales sur la sagesse, le temps et les choix de vie pour voir le quotidien autrement.",
     heroButton: "Découvrir ma pensée du jour", heroCaption: "Un petit pas aujourd'hui, et déjà quelque chose change.",
     growBadge: "Grandis\nà ton\nrythme", artPill: "Prendre le temps", artTitle: "Un pas à la fois.",
     artCaption: "Ton espace pour grandir", artFooter: "Respire. Tu es déjà en chemin.",
@@ -55,7 +55,7 @@ const translations = {
     installCompact: "Install", installFull: "Install the app", installAria: "Install Élan on this device",
     headerCta: "Today's thought", heroBadge: "A little momentum, every day",
     heroTitleStart: "Move at your", heroTitleMiddle: "own pace.", heroTitleEnd: "One day at a time.",
-    heroDescription: "A little inspiration each day, and a quiet moment to help you keep moving forward.",
+    heroDescription: "Original reflections on wisdom, time and life's choices to help you see everyday life differently.",
     heroButton: "Discover today's thought", heroCaption: "One small step today is already a change.",
     growBadge: "Grow\nat your\nown pace", artPill: "Take your time", artTitle: "One step at a time.",
     artCaption: "A space to grow", artFooter: "Breathe. You're already on your way.",
@@ -102,7 +102,7 @@ const translations = {
     installCompact: "Instalar", installFull: "Instalar la app", installAria: "Instalar Élan en este dispositivo",
     headerCta: "Mi pensamiento de hoy", heroBadge: "Un poco de impulso cada día",
     heroTitleStart: "Avanza a tu", heroTitleMiddle: "ritmo.", heroTitleEnd: "Un día a la vez.",
-    heroDescription: "Una idea inspiradora cada día y un momento tranquilo para seguir avanzando.",
+    heroDescription: "Reflexiones originales sobre la sabiduría, el tiempo y las decisiones de vida para mirar lo cotidiano de otra manera.",
     heroButton: "Descubrir mi pensamiento de hoy", heroCaption: "Un pequeño paso hoy ya es un cambio.",
     growBadge: "Crece\na tu\nritmo", artPill: "Tómate tu tiempo", artTitle: "Un paso a la vez.",
     artCaption: "Tu espacio para crecer", artFooter: "Respira. Ya estás en camino.",
@@ -149,7 +149,7 @@ const translations = {
     installCompact: "Installa", installFull: "Installa l'app", installAria: "Installa Élan su questo dispositivo",
     headerCta: "Il pensiero di oggi", heroBadge: "Un po' di slancio, ogni giorno",
     heroTitleStart: "Vai al tuo", heroTitleMiddle: "ritmo.", heroTitleEnd: "Un giorno alla volta.",
-    heroDescription: "Un pensiero che ispira ogni giorno e un momento tranquillo per continuare ad andare avanti.",
+    heroDescription: "Riflessioni originali sulla saggezza, il tempo e le scelte di vita per guardare al quotidiano con occhi nuovi.",
     heroButton: "Scopri il pensiero di oggi", heroCaption: "Un piccolo passo oggi è già un cambiamento.",
     growBadge: "Cresci\nal tuo\nritmo", artPill: "Prenditi il tuo tempo", artTitle: "Un passo alla volta.",
     artCaption: "Il tuo spazio per crescere", artFooter: "Respira. Sei già in cammino.",
@@ -196,7 +196,7 @@ const translations = {
     installCompact: "Installieren", installFull: "App installieren", installAria: "Élan auf diesem Gerät installieren",
     headerCta: "Dein Gedanke für heute", heroBadge: "Jeden Tag ein wenig Schwung",
     heroTitleStart: "Geh in deinem", heroTitleMiddle: "Tempo.", heroTitleEnd: "Ein Tag nach dem anderen.",
-    heroDescription: "Jeden Tag ein inspirierender Gedanke und ein ruhiger Moment, um weiterzugehen.",
+    heroDescription: "Originelle Gedanken über Weisheit, Zeit und Lebensentscheidungen, die dir helfen, den Alltag neu zu sehen.",
     heroButton: "Gedanken für heute entdecken", heroCaption: "Ein kleiner Schritt heute ist schon Veränderung.",
     growBadge: "Wachse\nin deinem\nTempo", artPill: "Nimm dir Zeit", artTitle: "Schritt für Schritt.",
     artCaption: "Dein Raum zum Wachsen", artFooter: "Atme. Du bist schon unterwegs.",
@@ -243,7 +243,7 @@ const translations = {
     installCompact: "Instalar", installFull: "Instalar a app", installAria: "Instalar o Élan neste dispositivo",
     headerCta: "O meu pensamento de hoje", heroBadge: "Um pouco de ânimo, todos os dias",
     heroTitleStart: "Avança ao teu", heroTitleMiddle: "ritmo.", heroTitleEnd: "Um dia de cada vez.",
-    heroDescription: "Uma ideia inspiradora por dia e um momento tranquilo para continuares a avançar.",
+    heroDescription: "Reflexões originais sobre sabedoria, tempo e escolhas de vida para veres o quotidiano de outra forma.",
     heroButton: "Descobrir o pensamento de hoje", heroCaption: "Um pequeno passo hoje já é uma mudança.",
     growBadge: "Cresce\nao teu\nritmo", artPill: "Vai com calma", artTitle: "Um passo de cada vez.",
     artCaption: "O teu espaço para crescer", artFooter: "Respira. Já estás a caminho.",
@@ -314,16 +314,19 @@ export function generateLocalizedQuote(date, language) {
   const dictionary = translations[code];
   const themes = quoteThemes[code];
   const day = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
-  const absoluteDay = Math.abs(day);
-  const theme = themes[absoluteDay % themes.length];
-  const cycle = Math.floor(absoluteDay / themes.length);
-  const indexes = theme.fragments.map((items, position) => {
-    const divisor = theme.fragments
-      .slice(0, position)
-      .reduce((product, previous) => product * previous.length, 1);
-    return Math.floor(cycle / divisor) % items.length;
+  let cycle = Math.abs(day);
+  const phrasePools = [0, 1, 2].map((position) => themes.flatMap((theme, themeIndex) =>
+    theme.fragments[position].map((text) => ({ text, themeIndex }))
+  ));
+  const selections = phrasePools.map((pool) => {
+    const selection = pool[cycle % pool.length];
+    cycle = Math.floor(cycle / pool.length);
+    return selection;
   });
-  const text = indexes.map((index, position) => theme.fragments[position][index]).join(" ");
+  const text = selections.map(({ text: phrase }) => phrase).join(" ");
+  const category = [...new Set(selections.map(({ themeIndex }) => themeIndex))]
+    .map((themeIndex) => themes[themeIndex].category)
+    .join(" · ");
 
   return {
     dateKey: [
@@ -331,7 +334,7 @@ export function generateLocalizedQuote(date, language) {
       String(date.getMonth() + 1).padStart(2, "0"),
       String(date.getDate()).padStart(2, "0")
     ].join("-"),
-    category: theme.category,
+    category,
     text,
     author: dictionary.quoteAuthor
   };

@@ -58,15 +58,15 @@ test("daily reflections are thoughtful and do not repeat within fifteen days", (
   }
 });
 
-test("each language has a full 500-day reflection cycle", () => {
+test("each language has a full 64,000-day reflection cycle", () => {
   for (const language of ["fr", "en", "es", "it", "de", "pt"]) {
-    const reflections = Array.from({ length: 501 }, (_, offset) => {
+    const reflections = Array.from({ length: 64001 }, (_, offset) => {
       const date = new Date(Date.UTC(2026, 0, 1 + offset));
       return generateLocalizedQuote(date, language).text;
     });
 
-    assert.equal(new Set(reflections.slice(0, 500)).size, 500, language);
-    assert.equal(reflections[0], reflections[500], language);
+    assert.equal(new Set(reflections.slice(0, 64000)).size, 64000, language);
+    assert.equal(reflections[0], reflections[64000], language);
   }
 });
 
