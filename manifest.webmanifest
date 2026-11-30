@@ -1,0 +1,39 @@
+{
+  "id": "./",
+  "name": "Élan — une pensée par jour",
+  "short_name": "Élan",
+  "description": "Une citation de motivation chaque jour, même hors connexion.",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f6f1",
+  "theme_color": "#f7f6f1",
+  "categories": ["lifestyle", "health"],
+  "icons": [
+    {
+      "src": "./assets/icons/elan-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/elan-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ma citation du jour",
+      "short_name": "Aujourd'hui",
+      "url": "./index.html#citation"
+    },
+    {
+      "name": "Mes favoris",
+      "short_name": "Favoris",
+      "url": "./index.html#favoris"
+    }
+  ]
+}

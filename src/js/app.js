@@ -1,0 +1,667 @@
+"use strict";
+
+const DAY_MS = 86400000;
+const HISTORY_PAGE_SIZE = 8;
+const STORAGE_KEYS = {
+  favorites: "elan-offline-favorites-v1",
+  ritual: "elan-offline-ritual-v1",
+  firstUse: "elan-first-use-v1"
+};
+let toastTimer;
+
+const phrases = {
+  obstacles: [
+    "tout te semble flou", "tu avances plus lentement que prévu", "le doute prend beaucoup de place",
+    "tu ne vois pas encore le résultat", "tu as besoin de recommencer", "le chemin change sous tes pas",
+    "tu te sens un peu perdu", "les choses prennent du temps", "tu as peur de ne pas y arriver",
+    "tu dois faire une pause", "tu n'as pas toutes les réponses", "une porte se ferme",
+    "tu as l'impression de stagner", "la fatigue se fait sentir", "tu dois demander de l'aide",
+    "tu avances sans tout maîtriser", "tu fais face à l'inattendu", "tu as besoin de changer de direction",
+    "tu ne peux faire qu'un petit pas", "tu apprends encore", "tes efforts restent discrets",
+    "tu as connu un détour", "tu traverses une journée difficile", "tu ne sais pas encore quelle sera la suite",
+    "tu as envie de renoncer", "tu as besoin de prendre ton temps", "tu as fait une erreur",
+    "tout ne se passe pas comme prévu", "tu dois repartir de zéro", "les progrès semblent minuscules"
+  ],
+  truths: [
+    "tu as le droit de recommencer", "tu n'as pas besoin de tout réussir aujourd'hui",
+    "un détour fait aussi partie du chemin", "tu peux avancer sans avoir toutes les réponses",
+    "ta valeur ne dépend pas de ta productivité", "le repos fait partie du progrès",
+    "tu as déjà traversé des moments difficiles", "un petit pas reste un vrai pas",
+    "tu peux apprendre en chemin", "tu mérites de la patience et de la douceur",
+    "tu n'as pas à tout porter seul", "tu peux changer d'avis et choisir un autre chemin",
+    "les débuts imparfaits comptent aussi", "ton rythme t'appartient", "demander de l'aide est une force",
+    "tu peux essayer encore demain", "tu as le droit de faire une pause",
+    "chaque effort sincère a sa place", "tu n'as pas besoin de te comparer",
+    "tu peux être fier du chemin parcouru", "l'incertitude n'efface pas tes capacités",
+    "tu peux faire de ton mieux sans tout contrôler", "une journée difficile ne définit pas ton avenir",
+    "tu avances même lorsque tu ne le remarques pas", "tu peux prendre soin de toi sans culpabiliser",
+    "tu es autorisé à apprendre à ton rythme", "tu peux repartir de là où tu es",
+    "tes petits progrès méritent d'être célébrés", "tu peux demander du soutien",
+    "tu as le droit de construire une vie qui te ressemble"
+  ],
+  smallActions: [
+    "fais le prochain pas", "demandes de l'aide", "recommences autrement", "acceptes de ne pas tout savoir",
+    "poses une limite", "te reposes sans culpabiliser", "célèbres un petit progrès", "changes d'avis",
+    "avances malgré le doute", "te parles avec bienveillance", "essaies encore", "écoutes ton intuition",
+    "prends soin de toi", "commences sans attendre d'être parfait", "choisis ce qui te fait du bien",
+    "te donnes une nouvelle chance", "fais une chose à la fois", "t'accordes le droit d'apprendre",
+    "dis non à ce qui t'épuise", "laisses du temps à tes projets", "reconnais tes efforts",
+    "fais confiance au prochain pas", "accueilles ce que tu ressens", "te concentres sur aujourd'hui",
+    "découvres une autre possibilité", "gardes de la place pour le repos",
+    "fais un pas vers ce qui compte", "commences là où tu es", "restes fidèle à tes valeurs",
+    "acceptes le soutien qu'on te propose"
+  ],
+  perfections: [
+    "tout réussir du premier coup", "tout comprendre avant de commencer", "tout changer d'un seul coup",
+    "être prêt à cent pour cent", "aller aussi vite que les autres", "connaître déjà toute la suite",
+    "faire plaisir à tout le monde", "rester fidèle au même plan toute ta vie", "tout porter sans aide",
+    "être productif chaque jour", "faire chaque chose sans erreur", "avoir confiance en permanence",
+    "savoir exactement où tu vas", "être fort à chaque instant", "tout contrôler",
+    "avoir déjà toutes les réponses", "douter de toi en permanence", "tout faire seul",
+    "transformer chaque jour en victoire", "avancer sans jamais t'arrêter",
+    "avoir un plan parfait", "tout régler aujourd'hui", "être compris par tout le monde",
+    "te sentir prêt avant d'agir", "faire chaque choix parfaitement",
+    "être la meilleure version de toi-même à chaque instant", "tout prévoir", "toujours choisir la bonne direction"
+  ],
+  progress: [
+    "un pas sincère vaut mieux qu'un plan parfait", "tu peux commencer avec ce que tu as",
+    "chaque essai t'apprend quelque chose", "tu peux apprendre en avançant",
+    "un nouveau départ reste possible", "un peu de courage suffit pour commencer",
+    "tu peux faire une chose à la fois", "la constance se construit doucement",
+    "tu as déjà en toi de quoi faire le prochain pas", "tu peux avancer à ta manière",
+    "la confiance grandit avec l'expérience", "tu peux demander un coup de main",
+    "le progrès compte plus que la perfection", "tu peux commencer petit",
+    "tu n'as pas à tout faire aujourd'hui", "tes efforts finissent par s'additionner",
+    "ta prochaine étape peut être toute simple", "tu peux réessayer autrement",
+    "une pause peut t'aider à repartir", "tu mérites d'être fier de toi",
+    "le bon moment peut commencer maintenant", "tu peux choisir un chemin différent",
+    "chaque journée t'offre une nouvelle possibilité", "tu as le droit d'évoluer à ton rythme",
+    "tu es capable de trouver une autre façon", "tu peux faire confiance à ton apprentissage",
+    "un petit commencement peut ouvrir une grande voie", "ton chemin n'a pas besoin de ressembler à celui des autres"
+  ],
+  moments: [
+    "pas", "choix", "geste", "effort", "jour", "minute", "question", "page", "tentative",
+    "respiration", "recommencement", "promesse", "décision", "victoire", "silence", "élan",
+    "progrès", "pause", "idée", "rencontre", "habitude", "limite", "parole", "action",
+    "détour", "départ", "création", "rêve", "essai", "matin"
+  ],
+  destinations: [
+    "une vie qui te ressemble", "la confiance que tu construis", "un quotidien plus serein",
+    "tes rêves les plus sincères", "une version plus libre de toi", "la paix que tu recherches",
+    "un objectif qui compte pour toi", "tes envies profondes", "un avenir plus lumineux",
+    "une relation plus douce avec toi-même", "la personne que tu deviens", "un nouveau possible",
+    "un équilibre qui te convient", "la joie des choses simples", "la direction de ton choix",
+    "une force que tu ne soupçonnais pas", "un projet qui te tient à cœur",
+    "plus de clarté", "un peu plus de liberté", "tes propres repères",
+    "un début qui n'appartient qu'à toi", "une sérénité durable", "un rêve devenu concret",
+    "un chemin plus fidèle à tes valeurs", "la vie que tu as envie de créer",
+    "un endroit où tu te sens à ta place", "une confiance plus solide", "tes prochaines découvertes",
+    "une nouvelle façon d'avancer", "un lendemain que tu choisis"
+  ],
+  outcomes: [
+    "la confiance se construit", "les projets prennent vie", "tu découvres ta propre force",
+    "l'habitude devient plus facile", "tu te rapproches de ce qui compte",
+    "une nouvelle possibilité apparaît", "tu apprends à te faire confiance",
+    "la peur perd un peu de sa place", "tes efforts commencent à s'additionner",
+    "tu retrouves le goût d'essayer", "les idées deviennent des actions",
+    "tu crées un chemin qui te ressemble", "le mouvement remplace l'attente",
+    "tu découvres une autre façon de faire", "tu avances vers tes envies",
+    "tu donnes une chance à tes projets", "tu apprends à mieux te connaître",
+    "la prochaine étape devient plus claire", "le changement commence à prendre forme",
+    "tu te rapproches de ton objectif", "tu fais de la place pour le nouveau",
+    "tu transformes l'intention en expérience", "tu construis quelque chose de solide",
+    "tu avances avec plus de douceur", "tu ouvres une porte inattendue",
+    "tu retrouves confiance en ton chemin", "tu fais grandir ce qui compte",
+    "une idée trouve enfin sa place", "tu te donnes la possibilité de réussir",
+    "demain devient un peu plus ouvert"
+  ],
+  permissions: [
+    "prendre ton temps", "recommencer autrement", "ne pas tout savoir",
+    "dire non quand tu en as besoin", "faire une pause", "demander de l'aide",
+    "changer d'avis", "avancer sans te comparer", "apprendre en chemin",
+    "commencer petit", "t'écouter vraiment", "te reposer aujourd'hui",
+    "faire simplement de ton mieux", "choisir un autre chemin", "ne pas avoir toutes les réponses",
+    "te donner une nouvelle chance", "être fier de tes efforts", "évoluer à ton rythme",
+    "laisser certaines choses attendre", "accueillir tes émotions", "faire un pas après l'autre",
+    "ne pas être disponible pour tout le monde", "te concentrer sur une seule chose",
+    "prendre soin de toi", "rester débutant", "faire les choses imparfaitement",
+    "revenir à ce qui compte", "célébrer une petite victoire", "te laisser surprendre",
+    "construire une vie à ton image"
+  ],
+  pressures: [
+    "porter le monde entier", "te justifier auprès de tout le monde", "te comparer aux autres",
+    "avoir déjà tout compris", "te reprocher d'être fatigué", "tout réussir du premier coup",
+    "connaître la suite à l'avance", "demander la permission d'exister", "tout régler en une journée",
+    "cacher ce que tu ressens", "aller plus vite que ton propre rythme",
+    "attendre que tout soit parfait", "faire semblant d'aller bien", "tout faire seul",
+    "renoncer à ce qui te rend heureux", "t'oublier pour satisfaire chacun",
+    "avoir une réponse immédiate", "te sentir prêt à chaque instant",
+    "effacer les erreurs du passé", "prouver ta valeur", "être fort sans interruption",
+    "contrôler ce qui ne dépend pas de toi", "transformer chaque pause en culpabilité",
+    "avoir toujours raison", "suivre un chemin qui n'est pas le tien",
+    "mériter le droit de te reposer", "te mesurer à une autre histoire",
+    "tout accomplir avant ce soir", "faire taire tes besoins", "te demander l'impossible"
+  ],
+  qualities: [
+    "confiance", "patience", "force", "douceur", "détermination", "curiosité",
+    "résilience", "audace", "sérénité", "créativité", "discipline", "présence",
+    "connaissance de toi", "capacité à recommencer", "voix intérieure", "lumière intérieure",
+    "bienveillance", "persévérance", "liberté", "intuition", "volonté d'apprendre",
+    "considération pour toi-même", "capacité à demander de l'aide", "écoute de toi",
+    "joie de découvrir", "motivation", "confiance en toi", "force tranquille",
+    "capacité à choisir", "vitalité nouvelle"
+  ],
+  tinySteps: [
+    "petit pas", "moment de calme", "choix courageux", "effort sincère", "mot gentil",
+    "non respectueux", "essai imparfait", "début modeste", "geste de confiance",
+    "instant de repos", "appel à un proche", "premier mouvement", "pas vers l'inconnu",
+    "retour à toi", "rêve partagé", "instant de présence", "nouveau départ",
+    "progrès discret", "soutien reçu", "temps de réflexion", "acte de patience",
+    "élan de curiosité", "choix fidèle à tes valeurs", "moment de gratitude",
+    "début de réponse", "geste de douceur", "pas en avant", "essai de plus",
+    "instant pour respirer", "projet commencé"
+  ],
+  results: [
+    "changer ta journée", "te rapprocher de ton objectif", "ouvrir un chemin",
+    "retrouver confiance", "faire naître une habitude", "apaiser ton esprit",
+    "découvrir une nouvelle force", "commencer quelque chose de beau",
+    "faire exister une idée", "te sentir à ta place", "repartir avec douceur",
+    "transformer une intention en action", "créer un peu d'espace",
+    "retrouver ton élan", "te rappeler ce qui compte", "faire grandir l'espoir",
+    "bâtir quelque chose de durable", "trouver une autre possibilité",
+    "te rapprocher de tes envies", "apprendre quelque chose sur toi",
+    "faire un pas vers la sérénité", "donner vie à un projet", "éclaircir la suite",
+    "changer ta façon de voir", "accueillir un nouveau départ",
+    "faire de la place pour le repos", "renouer avec ta curiosité",
+    "te rapprocher d'une vie qui te ressemble", "croire à nouveau en tes idées",
+    "faire évoluer les choses"
+  ],
+  beginnings: [
+    "tu doutes de toi", "la journée commence doucement", "tu dois choisir une direction",
+    "tu as peur de te tromper", "tu découvres quelque chose de nouveau",
+    "tu as besoin de souffler", "tu fais un premier essai", "tu ne sais pas encore",
+    "tu avances sans certitude", "tu fais face à un changement", "tu prends une décision",
+    "tu choisis de recommencer", "tu as envie de tout arrêter", "tu apprends à dire non",
+    "tu as besoin de demander de l'aide", "tu te compares aux autres",
+    "tu fais une place au repos", "tu te lances dans l'inconnu",
+    "tu ne vois pas encore le résultat", "tu prends soin de toi",
+    "tu découvres tes limites", "tu fais les choses à ta manière",
+    "tu as une idée qui te tient à cœur", "tu dois avancer pas à pas",
+    "tu choisis ce qui compte", "tu fais de ton mieux", "tu apprends à te connaître",
+    "tu t'accordes une nouvelle chance", "tu fais un pas vers le changement",
+    "tu célèbres un petit progrès"
+  ]
+};
+
+const quotePatterns = [
+  { category: "Courage", slots: ["obstacles", "truths", "outcomes"], compose: ([obstacle, truth, outcome]) => `Même lorsque ${obstacle}, rappelle-toi : ${truth}. Ainsi, ${outcome}.` },
+  { category: "Confiance", slots: ["perfections", "progress", "outcomes"], compose: ([perfection, progress, outcome]) => `Tu n'as pas à ${perfection} ; ${progress}. ${capitalize(outcome)}.` },
+  { category: "Patience", slots: ["moments", "destinations", "truths"], compose: ([moment, destination, truth]) => `Chaque ${moment} compte et te fait avancer vers ${destination}. ${capitalize(truth)}.` },
+  { category: "Élan", slots: ["permissions", "outcomes", "truths"], compose: ([permission, outcome, truth]) => `Aujourd'hui, tu peux ${permission}. Ainsi, ${outcome}. ${capitalize(truth)}.` },
+  { category: "Sérénité", slots: ["permissions", "pressures", "truths"], compose: ([permission, pressure, truth]) => `Tu peux ${permission} sans ${pressure}. ${capitalize(truth)}.` },
+  { category: "Courage", slots: ["permissions", "obstacles", "truths"], compose: ([permission, obstacle, truth]) => `Parfois, ${permission} est déjà une victoire, même lorsque ${obstacle}. ${capitalize(truth)}.` },
+  { category: "Confiance", slots: ["qualities", "smallActions", "outcomes"], compose: ([quality, action, outcome]) => `Ta ${quality} grandit chaque fois que tu ${action}. ${capitalize(outcome)}.` },
+  { category: "Patience", slots: ["obstacles", "permissions", "truths"], compose: ([obstacle, permission, truth]) => `Même les jours où ${obstacle}, tu peux ${permission}. ${capitalize(truth)}.` },
+  { category: "Élan", slots: ["tinySteps", "results", "outcomes"], compose: ([step, result, outcome]) => `Un ${step} suffit parfois à ${result}. ${capitalize(outcome)}.` },
+  { category: "Sérénité", slots: ["permissions", "outcomes", "pressures"], compose: ([permission, outcome, pressure]) => `Offre-toi le droit ${withDe(permission)} : ${outcome}. Tu n'as pas à ${pressure}.` },
+  { category: "Courage", slots: ["permissions", "obstacles", "outcomes"], compose: ([permission, obstacle, outcome]) => `Tu peux ${permission} aujourd'hui, même si ${obstacle}. Ainsi, ${outcome}.` },
+  { category: "Confiance", slots: ["beginnings", "truths", "outcomes"], compose: ([beginning, truth, outcome]) => `Quand ${beginning}, rappelle-toi : ${truth}. Ainsi, ${outcome}.` }
+];
+
+const today = startOfDay(new Date());
+const todayKey = toDateKey(today);
+const firstUseDate = readFirstUseDate();
+let selectedDate = today;
+let historyPage = 0;
+let favoriteDates = readFavoriteDates();
+let deferredInstallPrompt = null;
+
+function startOfDay(date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function toDateKey(date) {
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0")
+  ].join("-");
+}
+
+function fromDateKey(key) {
+  const [year, month, day] = key.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
+function storedDate(key) {
+  if (typeof key !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return null;
+  const date = fromDateKey(key);
+  return toDateKey(date) === key ? date : null;
+}
+
+function dayNumber(date) {
+  return Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS);
+}
+
+function compareDays(left, right) {
+  return dayNumber(left) - dayNumber(right);
+}
+
+function capitalize(text) {
+  return text.charAt(0).toLocaleUpperCase("fr-FR") + text.slice(1);
+}
+
+function withDe(phrase) {
+  return /^[aeiouyàâäéèêëîïôöùûü]/i.test(phrase) ? "d'" + phrase : "de " + phrase;
+}
+
+function generateQuote(date) {
+  const day = dayNumber(date);
+  const patternIndex = ((day % quotePatterns.length) + quotePatterns.length) % quotePatterns.length;
+  const pattern = quotePatterns[patternIndex];
+  let variant = Math.floor(day / quotePatterns.length);
+  const selectedPhrases = pattern.slots.map((slot) => {
+    const options = phrases[slot];
+    const phrase = options[variant % options.length];
+    variant = Math.floor(variant / options.length);
+    return phrase;
+  });
+
+  return {
+    dateKey: toDateKey(date),
+    category: pattern.category,
+    text: pattern.compose(selectedPhrases),
+    author: "Un rappel d'Élan"
+  };
+}
+
+function formatLongDate(date) {
+  return new Intl.DateTimeFormat("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  }).format(date);
+}
+
+function readFirstUseDate() {
+  try {
+    const savedDate = storedDate(localStorage.getItem(STORAGE_KEYS.firstUse));
+    if (savedDate && compareDays(savedDate, today) <= 0) return savedDate;
+
+    const legacyFavorites = JSON.parse(localStorage.getItem(STORAGE_KEYS.favorites) || "[]");
+    const previousDates = Array.isArray(legacyFavorites)
+      ? legacyFavorites.map(storedDate).filter((date) => date && compareDays(date, today) <= 0)
+      : [];
+    const previousRitual = storedDate(localStorage.getItem(STORAGE_KEYS.ritual));
+    if (previousRitual && compareDays(previousRitual, today) <= 0) previousDates.push(previousRitual);
+
+    const earliestDate = previousDates.sort(compareDays)[0] || today;
+    localStorage.setItem(STORAGE_KEYS.firstUse, toDateKey(earliestDate));
+    return earliestDate;
+  } catch (error) {
+    showToast("Le début de ton historique n'a pas pu être enregistré.");
+    return today;
+  }
+}
+
+function readFavoriteDates() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.favorites) || "[]");
+    if (!Array.isArray(saved)) return [];
+    return [...new Set(saved.filter((key) => {
+      const date = storedDate(key);
+      return date && compareDays(date, today) <= 0 && compareDays(date, firstUseDate) >= 0;
+    }))];
+  } catch (error) {
+    showToast("Le stockage local est indisponible sur cet appareil.");
+    return [];
+  }
+}
+
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.remove("translate-y-3", "opacity-0");
+  toast.classList.add("translate-y-0", "opacity-100");
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => {
+    toast.classList.add("translate-y-3", "opacity-0");
+    toast.classList.remove("translate-y-0", "opacity-100");
+  }, 2400);
+}
+
+function persistFavorites() {
+  try {
+    localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(favoriteDates));
+    return true;
+  } catch (error) {
+    showToast("Impossible d'enregistrer tes favoris dans ce navigateur.");
+    return false;
+  }
+}
+
+function updateFavoriteButton(quote) {
+  const button = document.getElementById("favorite-quote");
+  const isSaved = favoriteDates.includes(quote.dateKey);
+  button.textContent = isSaved ? "♥ Dans mes favoris" : "♡ Garder cette pensée";
+  button.setAttribute("aria-pressed", String(isSaved));
+  button.classList.toggle("border-lime", isSaved);
+  button.classList.toggle("text-lime", isSaved);
+}
+
+function renderSelectedQuote() {
+  const isToday = toDateKey(selectedDate) === todayKey;
+  const quote = generateQuote(selectedDate);
+  const dateElement = document.getElementById("quote-date");
+  document.getElementById("quote-heading").textContent = isToday ? "Ta pensée du jour" : "Un moment de ton histoire";
+  dateElement.textContent = formatLongDate(selectedDate);
+  dateElement.dateTime = quote.dateKey;
+  document.getElementById("quote-category").textContent = quote.category;
+  document.getElementById("quote-text").textContent = quote.text;
+  document.getElementById("quote-author").textContent = "— " + quote.author;
+  document.getElementById("quote-status").textContent = isToday
+    ? "Prends ce moment pour toi."
+    : "Retrouvée dans ton journal.";
+  document.getElementById("daily-ritual").classList.toggle("hidden", !isToday);
+  updateFavoriteButton(quote);
+  updateDateNavigation();
+}
+
+function updateDateNavigation() {
+  const isToday = toDateKey(selectedDate) === todayKey;
+  const isFirstDay = compareDays(selectedDate, firstUseDate) <= 0;
+  document.getElementById("date-navigation").classList.toggle("hidden", isToday);
+  document.getElementById("previous-day").classList.toggle("hidden", isFirstDay);
+  document.getElementById("next-day").disabled = isToday;
+  document.getElementById("back-today").classList.toggle("hidden", isToday);
+}
+
+function selectDate(date) {
+  const candidate = startOfDay(date);
+  if (compareDays(candidate, today) > 0) {
+    showToast("Tu es déjà à la date la plus récente.");
+    return;
+  }
+  if (compareDays(candidate, firstUseDate) < 0) {
+    showToast("Ton journal commence avec ta première journée sur Élan.");
+    return;
+  }
+  selectedDate = candidate;
+  renderSelectedQuote();
+  const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  document.getElementById("citation").scrollIntoView({ behavior, block: "start" });
+}
+
+function historyCard(date) {
+  const quote = generateQuote(date);
+  const card = document.createElement("article");
+  card.className = "flex flex-col justify-between gap-5 rounded-3xl border border-ink/5 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg sm:flex-row sm:items-center sm:p-6";
+
+  const details = document.createElement("div");
+  const dateLabel = document.createElement("p");
+  dateLabel.className = "text-[10px] font-extrabold uppercase tracking-[0.14em] text-moss";
+  dateLabel.textContent = formatLongDate(date);
+  const text = document.createElement("p");
+  text.className = "mt-2 max-w-2xl font-serif text-lg italic leading-snug text-ink";
+  text.textContent = "“" + quote.text + "”";
+  details.append(dateLabel, text);
+
+  const openButton = document.createElement("button");
+  openButton.type = "button";
+  openButton.dataset.date = quote.dateKey;
+  openButton.className = "shrink-0 self-start rounded-full border border-ink/10 px-4 py-2.5 text-xs font-bold text-ink transition hover:border-moss hover:text-moss sm:self-auto";
+  openButton.textContent = "Relire";
+  openButton.setAttribute("aria-label", "Relire la citation du " + formatLongDate(date));
+  card.append(details, openButton);
+  return card;
+}
+
+function renderHistory() {
+  const list = document.getElementById("history-list");
+  const cards = [];
+  let oldestShown = null;
+  for (let offset = 1 + historyPage * HISTORY_PAGE_SIZE; offset <= (historyPage + 1) * HISTORY_PAGE_SIZE; offset += 1) {
+    const date = new Date(today);
+    date.setDate(date.getDate() - offset);
+    if (compareDays(date, firstUseDate) < 0) break;
+    cards.push(historyCard(date));
+    oldestShown = date;
+  }
+  list.replaceChildren(...cards);
+  document.getElementById("empty-history").classList.toggle("hidden", historyPage !== 0 || cards.length > 0);
+  document.getElementById("load-older").classList.toggle("hidden", !oldestShown || compareDays(oldestShown, firstUseDate) <= 0);
+}
+
+function favoriteCard(date) {
+  const quote = generateQuote(date);
+  const card = document.createElement("article");
+  card.className = "flex min-h-[220px] flex-col justify-between rounded-3xl border border-ink/5 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg";
+  const dateLabel = document.createElement("p");
+  dateLabel.className = "text-[10px] font-extrabold uppercase tracking-[0.14em] text-moss";
+  dateLabel.textContent = formatLongDate(date);
+  const text = document.createElement("blockquote");
+  text.className = "mt-6 font-serif text-xl italic leading-snug text-ink";
+  text.textContent = "“" + quote.text + "”";
+  const actions = document.createElement("div");
+  actions.className = "mt-5 flex items-center justify-between gap-3";
+  const category = document.createElement("span");
+  category.className = "text-xs font-semibold text-muted";
+  category.textContent = quote.category;
+  const openButton = document.createElement("button");
+  openButton.type = "button";
+  openButton.dataset.date = quote.dateKey;
+  openButton.className = "rounded-full px-3 py-2 text-xs font-bold text-moss transition hover:bg-[#edf1e9]";
+  openButton.textContent = "Relire ↗";
+  actions.append(category, openButton);
+  card.append(dateLabel, text, actions);
+  return card;
+}
+
+function renderFavorites() {
+  const list = document.getElementById("favorites-list");
+  const dates = favoriteDates
+    .map(fromDateKey)
+    .sort((left, right) => compareDays(right, left));
+  if (dates.length) {
+    list.replaceChildren(...dates.map(favoriteCard));
+  } else {
+    const empty = document.createElement("p");
+    empty.className = "col-span-full rounded-2xl border border-dashed border-ink/15 bg-white/70 px-6 py-8 text-sm text-muted";
+    empty.textContent = "Garde une citation avec le bouton cœur pour la retrouver ici.";
+    list.replaceChildren(empty);
+  }
+  document.getElementById("favorite-count").textContent = dates.length + (dates.length > 1 ? " favoris" : " favori");
+}
+
+function toggleFavorite() {
+  const quoteDate = toDateKey(selectedDate);
+  const alreadySaved = favoriteDates.includes(quoteDate);
+  favoriteDates = alreadySaved
+    ? favoriteDates.filter((date) => date !== quoteDate)
+    : [...favoriteDates, quoteDate];
+  if (!persistFavorites()) {
+    favoriteDates = alreadySaved ? [...favoriteDates, quoteDate] : favoriteDates.filter((date) => date !== quoteDate);
+    return;
+  }
+  updateFavoriteButton(generateQuote(selectedDate));
+  renderFavorites();
+  showToast(alreadySaved ? "Retirée de tes favoris." : "Ajoutée à tes favoris.");
+}
+
+function quoteToShare(quote) {
+  return `« ${quote.text} » — ${quote.author} (${formatLongDate(selectedDate)})`;
+}
+
+async function copyQuote() {
+  const text = quoteToShare(generateQuote(selectedDate));
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      throw new Error("Clipboard API unavailable");
+    }
+    showToast("La citation est copiée.");
+  } catch (error) {
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.className = "fixed left-[-9999px] top-0";
+    document.body.append(textarea);
+    textarea.select();
+    const copied = document.execCommand("copy");
+    textarea.remove();
+    if (copied) {
+      showToast("La citation est copiée.");
+    } else {
+      showToast("La copie n'est pas disponible dans ce navigateur.");
+    }
+  }
+}
+
+async function shareQuote() {
+  const quote = generateQuote(selectedDate);
+  if (!navigator.share) {
+    await copyQuote();
+    return;
+  }
+  try {
+    await navigator.share({
+      title: "Ma pensée du jour — Élan",
+      text: quoteToShare(quote)
+    });
+  } catch (error) {
+    if (error.name !== "AbortError") showToast("Le partage n'a pas pu être effectué.");
+  }
+}
+
+function updateRitualButton() {
+  const button = document.getElementById("ritual-button");
+  let completed = false;
+  try {
+    completed = localStorage.getItem(STORAGE_KEYS.ritual) === todayKey;
+  } catch (error) {
+    showToast("Le stockage local est indisponible sur cet appareil.");
+  }
+  button.setAttribute("aria-pressed", String(completed));
+  button.textContent = completed ? "✓ Mon moment est pris" : "○ J'ai pris ce moment";
+  button.classList.toggle("bg-lime", completed);
+  button.classList.toggle("text-ink", completed);
+}
+
+function toggleRitual() {
+  const button = document.getElementById("ritual-button");
+  try {
+    const completed = localStorage.getItem(STORAGE_KEYS.ritual) === todayKey;
+    if (completed) {
+      localStorage.removeItem(STORAGE_KEYS.ritual);
+      showToast("Ton rituel du jour a été décoché.");
+    } else {
+      localStorage.setItem(STORAGE_KEYS.ritual, todayKey);
+      showToast("Bravo, tu as pris ce moment pour toi.");
+    }
+    updateRitualButton();
+  } catch (error) {
+    showToast("Impossible d'enregistrer ton rituel dans ce navigateur.");
+  }
+}
+
+const installButton = document.getElementById("install-app");
+const installDialog = document.getElementById("install-dialog");
+
+if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) {
+  installButton.classList.add("hidden");
+}
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  installButton.classList.add("hidden");
+  showToast("Élan est installé sur ton appareil.");
+});
+
+installButton.addEventListener("click", async () => {
+  if (location.protocol === "file:") {
+    showToast("Pour installer Élan, ouvre-le depuis une adresse HTTPS.");
+    return;
+  }
+
+  if (!deferredInstallPrompt) {
+    if (typeof installDialog.showModal === "function") {
+      installDialog.showModal();
+    } else {
+      showToast("Utilise le menu de ton navigateur pour ajouter Élan à l'écran d'accueil.");
+    }
+    return;
+  }
+
+  const prompt = deferredInstallPrompt;
+  deferredInstallPrompt = null;
+  try {
+    await prompt.prompt();
+    const choice = await prompt.userChoice;
+    showToast(choice.outcome === "accepted" ? "Élan est en cours d'installation." : "Installation annulée.");
+  } catch (error) {
+    console.error("Impossible d'afficher la demande d'installation :", error);
+    showToast("L'installation n'a pas pu démarrer. Essaie depuis le menu du navigateur.");
+  }
+});
+
+document.getElementById("close-install-dialog").addEventListener("click", () => installDialog.close());
+installDialog.addEventListener("click", (event) => {
+  if (event.target === installDialog) installDialog.close();
+});
+
+document.getElementById("previous-day").addEventListener("click", () => {
+  const previous = new Date(selectedDate);
+  previous.setDate(previous.getDate() - 1);
+  selectDate(previous);
+});
+
+document.getElementById("next-day").addEventListener("click", () => {
+  const next = new Date(selectedDate);
+  next.setDate(next.getDate() + 1);
+  selectDate(next);
+});
+
+document.getElementById("back-today").addEventListener("click", () => selectDate(today));
+document.getElementById("favorite-quote").addEventListener("click", toggleFavorite);
+document.getElementById("copy-quote").addEventListener("click", copyQuote);
+document.getElementById("share-quote").addEventListener("click", shareQuote);
+document.getElementById("ritual-button").addEventListener("click", toggleRitual);
+
+document.getElementById("history-list").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-date]");
+  if (button) selectDate(fromDateKey(button.dataset.date));
+});
+
+document.getElementById("favorites-list").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-date]");
+  if (button) selectDate(fromDateKey(button.dataset.date));
+});
+
+document.getElementById("load-older").addEventListener("click", () => {
+  historyPage += 1;
+  renderHistory();
+});
+
+window.addEventListener("load", () => {
+  if (location.protocol === "file:" || !("serviceWorker" in navigator)) return;
+
+  navigator.serviceWorker.register("./service-worker.js").catch((error) => {
+    console.error("Impossible d'enregistrer le service worker :", error);
+    showToast("Le mode hors connexion n'a pas pu être activé sur cette adresse.");
+  });
+}, { once: true });
+
+renderSelectedQuote();
+renderHistory();
+renderFavorites();
+updateRitualButton();
+
+const millisecondsUntilTomorrow = startOfDay(new Date()).setDate(startOfDay(new Date()).getDate() + 1) - Date.now();
+window.setTimeout(() => window.location.reload(), millisecondsUntilTomorrow + 50);

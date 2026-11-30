@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="fr" class="motion-safe:scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f1">
+  <meta name="description" content="Une citation de motivation générée chaque jour, et un historique de vos pensées passées.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Élan">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Élan — Une pensée par jour</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icons/elan.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/icons/elan-192.png">
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <script src="./src/js/app.js" defer></script>
+</head>
+<body class="bg-paper font-sans text-ink antialiased selection:bg-lime selection:text-ink pb-20 md:pb-0">
+  <header class="sticky top-0 z-30 border-b border-ink/5 bg-paper/90 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8 lg:px-12">
+    <a class="flex items-center gap-2.5" href="#accueil" aria-label="Élan, accueil">
+      <span class="grid h-9 w-9 place-items-center rounded-xl bg-moss text-lime" aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M5 18c5.8 0 10.4-4.3 13-12 1.4 8.2-2.6 14-9 14-1.6 0-3-.7-4-2Z" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M5 19c2.4-3.1 5.3-5.3 9-7" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="text-xl font-extrabold tracking-tight">élan<span class="text-moss">.</span></span>
+    </a>
+    <nav class="hidden items-center gap-8 text-sm font-semibold text-ink/70 md:flex" aria-label="Navigation principale">
+      <a class="transition hover:text-moss" href="#citation">Aujourd'hui</a>
+      <a class="transition hover:text-moss" href="#historique">Historique</a>
+      <a class="transition hover:text-moss" href="#favoris">Favoris</a>
+    </nav>
+    <div class="flex items-center gap-2 sm:gap-3">
+      <button id="install-app" class="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-ink/10 bg-white px-3 text-xs font-bold text-ink transition hover:border-moss hover:text-moss focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss sm:px-4" type="button" aria-label="Installer Élan sur cet appareil">
+        <svg viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M10 2.5v9m0 0 3.2-3.2M10 11.5 6.8 8.3M3.5 12.5v3A1.5 1.5 0 0 0 5 17h10a1.5 1.5 0 0 0 1.5-1.5v-3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="sm:hidden">Installer</span>
+        <span class="hidden sm:inline">Installer l'app</span>
+      </button>
+      <a href="#citation" class="hidden rounded-full bg-ink px-5 py-3 text-sm font-bold text-white transition hover:bg-moss md:inline-flex">Ma pensée du jour <span aria-hidden="true">↗</span></a>
+    </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="accueil" class="mx-auto grid max-w-7xl scroll-mt-24 items-center gap-12 px-5 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:px-12">
+      <div>
+        <div class="mb-7 inline-flex items-center gap-2 rounded-full border border-moss/15 bg-white/70 px-3.5 py-2 text-xs font-bold uppercase tracking-[0.14em] text-moss">
+          <span class="h-2 w-2 rounded-full bg-moss"></span>
+          Une pensée, chaque jour
+        </div>
+        <h1 class="max-w-2xl text-5xl font-extrabold leading-[1.05] tracking-[-0.055em] sm:text-6xl lg:text-[4.4rem]">
+          Avance à ton<br>rythme. <span class="font-serif font-medium italic text-moss">Un jour à la fois.</span>
+        </h1>
+        <p class="mt-6 max-w-lg text-base leading-7 text-muted sm:text-lg sm:leading-8">
+          Une pensée inspirante chaque jour, et un moment rien qu'à toi pour prendre le temps d'avancer.
+        </p>
+        <a href="#citation" class="mt-8 inline-flex items-center gap-3 rounded-full bg-moss px-6 py-4 text-sm font-bold text-white shadow-lg shadow-moss/15 transition hover:-translate-y-0.5 hover:bg-ink">
+          Découvrir ma pensée du jour <span aria-hidden="true">↓</span>
+        </a>
+        <p class="mt-5 text-xs font-medium text-muted">Tout fonctionne hors ligne. Tes favoris restent sur cet appareil.</p>
+      </div>
+
+      <div class="relative mx-auto w-full max-w-[560px]">
+        <div class="absolute -right-3 -top-5 z-10 grid h-20 w-20 rotate-6 place-items-center rounded-full bg-lime text-center text-[10px] font-extrabold uppercase leading-4 tracking-widest text-moss shadow-lg sm:-right-5 sm:h-24 sm:w-24">
+          grandis<br>à ton<br>rythme
+        </div>
+        <div class="overflow-hidden rounded-[2rem] bg-[#dfe8d8] p-5 sm:rounded-[2.5rem] sm:p-7">
+          <div class="relative flex min-h-[350px] flex-col justify-between overflow-hidden rounded-[1.5rem] bg-[#b7cba9] p-7 sm:min-h-[410px] sm:p-9">
+            <div class="absolute -right-20 top-10 h-64 w-64 rounded-full border border-white/40"></div>
+            <div class="absolute -right-10 top-20 h-48 w-48 rounded-full border border-white/40"></div>
+            <div class="absolute -bottom-16 -left-12 h-60 w-60 rounded-full bg-[#d9e3ce]"></div>
+            <div class="absolute bottom-[-18px] right-2 h-56 w-36 rounded-t-full bg-moss/90 sm:right-8"></div>
+            <div class="absolute bottom-[-18px] right-16 h-40 w-24 -rotate-12 rounded-t-full bg-[#426a4f] sm:right-24"></div>
+            <div class="absolute bottom-[168px] right-12 h-28 w-28 rounded-full bg-[#f2cb75] shadow-[0_0_70px_18px_rgba(242,203,117,0.28)] sm:bottom-[195px] sm:right-20 sm:h-32 sm:w-32"></div>
+            <div class="relative z-10 flex items-center justify-between">
+              <span class="rounded-full bg-white/70 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-moss">Prendre le temps</span>
+              <span class="text-sm text-moss" aria-hidden="true">✳</span>
+            </div>
+            <div class="relative z-10 max-w-[190px]">
+              <p class="font-serif text-3xl italic leading-tight text-[#233c2c] sm:text-4xl">Un pas à la fois.</p>
+              <p class="mt-4 text-xs font-bold uppercase tracking-[0.14em] text-moss/80">Ton espace pour grandir</p>
+            </div>
+          </div>
+          <p class="flex items-center justify-between px-1 pt-4 text-xs font-semibold text-moss/80">
+            <span>Respire. Tu es déjà en chemin.</span><span aria-hidden="true">✦</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="citation" class="scroll-mt-20 bg-[#1f3528] px-5 py-16 text-white sm:px-8 sm:py-24 lg:px-12">
+      <div class="mx-auto max-w-5xl">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p id="quote-heading" class="text-xs font-bold uppercase tracking-[0.2em] text-lime">Ta pensée du jour</p>
+            <time id="quote-date" class="mt-2 block text-sm capitalize text-white/55"></time>
+          </div>
+          <span id="quote-category" class="rounded-full border border-white/15 px-3.5 py-2 text-xs font-semibold text-white/75"></span>
+        </div>
+        <div class="mt-12 max-w-4xl">
+          <span class="font-serif text-6xl leading-none text-lime" aria-hidden="true">“</span>
+          <blockquote id="quote-text" class="-mt-2 font-serif text-3xl italic leading-tight tracking-tight sm:text-4xl sm:leading-[1.25] lg:text-5xl" aria-live="polite"></blockquote>
+          <p id="quote-author" class="mt-7 text-sm font-bold tracking-wide text-lime"></p>
+        </div>
+        <div class="mt-10 flex flex-wrap items-center justify-between gap-5 border-t border-white/15 pt-6">
+          <div class="flex flex-wrap gap-2.5">
+            <button id="copy-quote" class="rounded-full bg-white px-4 py-2.5 text-xs font-bold text-ink transition hover:bg-lime" type="button">Copier</button>
+            <button id="share-quote" class="rounded-full border border-white/20 px-4 py-2.5 text-xs font-bold text-white transition hover:border-lime hover:text-lime" type="button">Partager</button>
+            <button id="favorite-quote" class="rounded-full border border-white/20 px-4 py-2.5 text-xs font-bold text-white transition hover:border-lime hover:text-lime" type="button" aria-pressed="false"></button>
+          </div>
+          <p id="quote-status" class="text-xs font-medium text-white/55" role="status" aria-live="polite">À garder près de soi.</p>
+        </div>
+
+        <div id="daily-ritual" class="mt-8 flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <div>
+            <p class="text-sm font-bold">Ton petit rituel du jour</p>
+            <p class="mt-1 text-xs text-white/55">Une minute pour toi, c'est déjà beaucoup.</p>
+          </div>
+          <button id="ritual-button" class="inline-flex items-center justify-center gap-2 self-start rounded-full border border-lime/50 px-4 py-2.5 text-xs font-bold text-lime transition hover:bg-lime hover:text-ink sm:self-auto" type="button" aria-pressed="false"></button>
+        </div>
+
+        <div id="date-navigation" class="mt-8 hidden flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5">
+          <button id="previous-day" class="rounded-full border border-white/20 px-4 py-2.5 text-xs font-bold text-white transition hover:border-lime hover:text-lime" type="button">← Jour précédent</button>
+          <button id="back-today" class="hidden rounded-full px-4 py-2.5 text-xs font-bold text-lime transition hover:bg-white/10" type="button">Revenir à aujourd'hui</button>
+          <button id="next-day" class="rounded-full border border-white/20 px-4 py-2.5 text-xs font-bold text-white transition hover:border-lime hover:text-lime disabled:cursor-not-allowed disabled:opacity-35" type="button">Jour suivant →</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="historique" class="mx-auto max-w-7xl scroll-mt-24 px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
+      <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-moss">Ton journal d'inspiration</p>
+          <h2 class="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Chaque jour fait partie du chemin.</h2>
+        </div>
+        <p class="max-w-sm text-sm leading-6 text-muted">Retrouve les mots qui t'ont accompagné depuis ton premier jour avec Élan.</p>
+      </div>
+      <div id="history-list" class="mt-8 grid gap-4 md:grid-cols-2" aria-live="polite"></div>
+      <button id="load-older" class="mt-6 rounded-full border border-ink/10 bg-white px-5 py-3 text-xs font-bold text-ink transition hover:border-moss hover:text-moss" type="button">Remonter dans mon histoire</button>
+      <p id="empty-history" class="mt-5 hidden text-sm text-muted">Ton histoire commence aujourd'hui. La pensée du jour y trouvera sa place demain.</p>
+    </section>
+
+    <section id="favoris" class="scroll-mt-24 border-t border-ink/10 bg-white/60 px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
+      <div class="mx-auto max-w-7xl">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-[0.2em] text-moss">Ta collection personnelle</p>
+            <h2 class="mt-3 text-3xl font-extrabold tracking-tight">À relire les jours gris.</h2>
+          </div>
+          <span id="favorite-count" class="rounded-full bg-[#e9eee4] px-3 py-1.5 text-xs font-bold text-moss">0 favori</span>
+        </div>
+        <div id="favorites-list" class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-ink/10 px-5 py-7 sm:px-8 lg:px-12">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 text-xs font-medium text-muted sm:flex-row">
+      <a href="#accueil" class="text-base font-extrabold tracking-tight text-ink">élan<span class="text-moss">.</span></a>
+      <p>Un jour à la fois. Et c'est déjà très bien.</p>
+      <p>Les citations sont générées sur cet appareil, sans connexion.</p>
+    </div>
+  </footer>
+
+  <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-paper/95 px-3 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 shadow-[0_-8px_24px_rgba(32,37,31,0.06)] backdrop-blur-xl md:hidden" aria-label="Navigation mobile">
+    <div class="mx-auto grid max-w-md grid-cols-3">
+      <a href="#citation" class="flex flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-bold text-moss focus-visible:outline-2 focus-visible:outline-moss">
+        <span class="text-lg leading-none" aria-hidden="true">✳</span><span>Aujourd'hui</span>
+      </a>
+      <a href="#historique" class="flex flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-semibold text-muted focus-visible:outline-2 focus-visible:outline-moss">
+        <span class="text-lg leading-none" aria-hidden="true">↶</span><span>Historique</span>
+      </a>
+      <a href="#favoris" class="flex flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-semibold text-muted focus-visible:outline-2 focus-visible:outline-moss">
+        <span class="text-lg leading-none" aria-hidden="true">♡</span><span>Favoris</span>
+      </a>
+    </div>
+  </nav>
+
+  <dialog id="install-dialog" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-[2rem] border border-ink/10 bg-paper p-0 text-ink shadow-2xl backdrop:bg-ink/60">
+    <div class="p-7 sm:p-8">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-moss">Élan, partout avec toi</p>
+          <h2 class="mt-3 text-2xl font-extrabold tracking-tight">Garde ton rendez-vous à portée de main.</h2>
+        </div>
+        <button id="close-install-dialog" class="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ink/10 text-lg text-muted transition hover:text-ink focus-visible:outline-2 focus-visible:outline-moss" type="button" aria-label="Fermer">×</button>
+      </div>
+      <p class="mt-4 text-sm leading-6 text-muted">Ajoute Élan à ton écran d'accueil. Après le premier chargement, tes citations, ton historique et tes favoris restent accessibles hors connexion.</p>
+      <ol class="mt-6 space-y-3 text-sm leading-6">
+        <li class="rounded-2xl bg-white p-4"><strong>iPhone / iPad :</strong> touche <strong>Partager</strong>, puis <strong>Sur l'écran d'accueil</strong>.</li>
+        <li class="rounded-2xl bg-white p-4"><strong>Android :</strong> ouvre le menu <strong>⋮</strong>, puis choisis <strong>Installer l'application</strong> ou <strong>Ajouter à l'écran d'accueil</strong>.</li>
+        <li class="rounded-2xl bg-white p-4"><strong>Ordinateur :</strong> utilise l'icône d'installation dans la barre d'adresse, si elle est proposée.</li>
+      </ol>
+    </div>
+  </dialog>
+
+  <div id="toast" class="pointer-events-none fixed bottom-20 left-1/2 z-50 -translate-x-1/2 translate-y-3 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white opacity-0 shadow-xl transition-all md:bottom-5" role="status" aria-live="polite"></div>
+</body>
+</html>

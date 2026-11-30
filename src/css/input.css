@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@source "../../index.html";
+@source "../js/app.js";
+
+/* Tailwind CSS v4 theme directive. */
+/* stylelint-disable at-rule-no-unknown */
+@theme {
+  --color-paper: #f7f6f1;
+  --color-ink: #20251f;
+  --color-moss: #315b45;
+  --color-lime: #d8f36a;
+  --color-muted: #777b72;
+  --font-sans: "Segoe UI", Arial, sans-serif;
+  --font-serif: Georgia, "Times New Roman", serif;
+}
+/* stylelint-enable at-rule-no-unknown */
