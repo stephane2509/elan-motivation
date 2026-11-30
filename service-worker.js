@@ -1,13 +1,13 @@
 "use strict";
 
-const CACHE_NAME = "elan-pwa-v5";
+const CACHE_NAME = "elan-pwa-v6";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./assets/css/style.css",
-  "./src/js/app.js?v=5",
-  "./src/js/i18n.js?v=5",
+  "./src/js/app.js?v=6",
+  "./src/js/i18n.js?v=6",
   "./src/js/reflections.js",
   "./src/js/reflection-expansions.js",
   "./assets/icons/elan.svg",

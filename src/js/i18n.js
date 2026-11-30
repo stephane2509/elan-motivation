@@ -235,6 +235,53 @@ const translations = {
     notificationTitle: "Ein wenig Auftrieb für heute",
     notificationBody: "Ein neuer Tag bringt eine neue Möglichkeit."
   },
+  ar: {
+    navToday: "اليوم", navHistory: "اليوميات", navFavorites: "المحفوظات",
+    pageTitle: "Élan — فكرة كل يوم",
+    pageDescription: "خطوة هادئة كل يوم، وفكرة تساعدك على التقدم بإيقاعك.",
+    homeAria: "Élan، الصفحة الرئيسية", primaryNavAria: "التنقل الرئيسي", mobileNavAria: "التنقل على الهاتف",
+    installCompact: "تثبيت", installFull: "تثبيت التطبيق", installAria: "تثبيت Élan على هذا الجهاز",
+    headerCta: "فكرة اليوم", heroBadge: "دفعة صغيرة كل يوم",
+    heroTitleStart: "تقدّم", heroTitleMiddle: "بإيقاعك.", heroTitleEnd: "يوماً بعد يوم.",
+    heroDescription: "تأملات أصلية في الحكمة والوقت وخيارات الحياة، لننظر إلى أيامنا بعيون جديدة.",
+    heroButton: "اكتشف فكرة اليوم", heroCaption: "خطوة صغيرة اليوم قد تصنع فرقاً.",
+    growBadge: "انمُ\nبإيقاعك", artPill: "خذ وقتك", artTitle: "خطوة واحدة كل مرة.",
+    artCaption: "مساحة لتنمو", artFooter: "تنفّس. لقد بدأت طريقك بالفعل.",
+    quoteToday: "فكرة اليوم", quotePast: "لحظة من رحلتك",
+    quoteAuthor: "تذكرة صغيرة من Élan", copy: "نسخ", share: "مشاركة",
+    favoriteSave: "♡ احفظ هذه الفكرة", favoriteSaved: "♥ محفوظة",
+    quoteStatusToday: "خذ هذه اللحظة لنفسك.", quoteStatusPast: "وجدتها في يومياتك.",
+    ritualTitle: "لحظتك اليومية", ritualDescription: "دقيقة واحدة لنفسك تعني الكثير.",
+    ritualButton: "○ خصصت هذه اللحظة", ritualDone: "✓ أخذت لحظتي",
+    previousDay: "← اليوم السابق", nextDay: "اليوم التالي →", backToday: "العودة إلى اليوم",
+    historyEyebrow: "يوميات الإلهام", historyHeading: "كل يوم جزء من الرحلة.",
+    historyDescription: "عُد إلى الكلمات التي رافقتك منذ يومك الأول مع Élan.",
+    historyLoad: "عرض الأيام السابقة",
+    historyEmpty: "تبدأ رحلتك اليوم. وستجد هنا فكرة جديدة غداً.",
+    favoritesEyebrow: "مجموعتك الخاصة", favoritesHeading: "كلمات تعود إليها في الأيام الصعبة.",
+    favoritesEmpty: "اضغط على القلب لحفظ فكرة والعودة إليها هنا.",
+    favoriteCountOne: "فكرة محفوظة", favoriteCountMany: "فكرة محفوظة",
+    footerFirst: "هذا يومك.", footerSecond: "يوماً بعد يوم.",
+    installKicker: "Élan، معك أينما كنت", installTitle: "اجعل لحظتك اليومية قريبة منك.",
+    installDescription: "أضف Élan إلى الشاشة الرئيسية، وعد إلى لحظتك بخطوة واحدة حتى دون اتصال.",
+    installClose: "إغلاق", installIos: "iPhone / iPad: اضغط على مشاركة، ثم إضافة إلى الشاشة الرئيسية.",
+    installAndroid: "Android: افتح قائمة ⋮، ثم اختر تثبيت التطبيق أو الإضافة إلى الشاشة الرئيسية.",
+    installDesktop: "الكمبيوتر: استخدم رمز التثبيت في شريط العنوان إن ظهر.",
+    notificationsTitle: "فكرة لبداية يوم هادئة",
+    notificationsDescription: "تصلك رسالة لطيفة كل صباح وفق التوقيت المحلي لهاتفك.",
+    notificationsTime: "وقت التذكير", notificationsEnable: "تفعيل تذكير الصباح",
+    notificationsDisable: "إيقاف التذكيرات",
+    notificationsPrivacy: "يمكنك إيقاف التذكيرات متى شئت. لا حاجة إلى حساب.",
+    notificationsEnabled: "تم! ستصلك فكرة كل يوم عند {time}.",
+    notificationsDisabled: "أُوقفت التذكيرات اليومية.",
+    notificationsUnsupported: "هذا المتصفح لا يدعم الإشعارات.",
+    notificationsInstallFirst: "على iPhone، أضف Élan إلى الشاشة الرئيسية قبل تفعيل التذكيرات.",
+    notificationsDenied: "الإشعارات محظورة. يمكنك السماح بها من إعدادات المتصفح.",
+    notificationsError: "تعذر تفعيل التذكيرات الآن. حاول مرة أخرى بعد قليل.",
+    notificationsNotReady: "لم تُعَدّ التذكيرات اليومية بعد.",
+    notificationTitle: "دفعة صغيرة لهذا اليوم",
+    notificationBody: "يوم جديد يعني فرصة جديدة."
+  },
   pt: {
     navToday: "Hoje", navHistory: "Histórico", navFavorites: "Favoritos",
     pageTitle: "Élan — Um pensamento por dia",
@@ -284,21 +331,202 @@ const translations = {
   }
 };
 
+const dynamicTranslations = {
+  fr: {
+    languageSelect: "Choisir la langue", readAgain: "Relire", historyOpenLabel: "Relire la pensée du {date}",
+    quoteOpen: "« ", quoteClose: " »",
+    favoriteCountZero: "favoris", favoriteCountTwo: "favoris", favoriteCountFew: "favoris", favoriteCountOther: "favoris",
+    toastLanguagePreferenceError: "La langue change, mais ce choix n'a pas pu être mémorisé.",
+    toastHistorySaveError: "Le début de ton historique n'a pas pu être enregistré.",
+    toastStorageUnavailable: "Le stockage local est indisponible sur cet appareil.",
+    toastFavoritesSaveError: "Impossible d'enregistrer tes favoris dans ce navigateur.",
+    toastLatestDate: "Tu es déjà à la date la plus récente.",
+    toastHistoryStart: "Ton journal commence avec ta première journée sur Élan.",
+    toastFavoriteRemoved: "Retirée de tes favoris.", toastFavoriteAdded: "Ajoutée à tes favoris.",
+    toastCopied: "La pensée est copiée.", toastCopyUnavailable: "La copie n'est pas disponible dans ce navigateur.",
+    toastShareError: "Le partage n'a pas pu être effectué.",
+    toastRitualUnchecked: "Ton rituel du jour a été décoché.",
+    toastRitualDone: "Bravo, tu as pris ce moment pour toi.",
+    toastRitualSaveError: "Impossible d'enregistrer ton rituel dans ce navigateur.",
+    toastAppInstalled: "Élan est installé sur ton appareil.",
+    toastHttpsRequired: "Pour installer Élan, ouvre-le depuis une adresse HTTPS.",
+    toastInstallInstructions: "Utilise le menu de ton navigateur pour ajouter Élan à l'écran d'accueil.",
+    toastInstallStarted: "Élan est en cours d'installation.",
+    toastInstallCancelled: "Installation annulée.",
+    toastInstallFailed: "L'installation n'a pas pu démarrer. Essaie depuis le menu du navigateur.",
+    toastOfflineUnavailable: "Le mode hors connexion n'a pas pu être activé sur cette adresse."
+  },
+  en: {
+    languageSelect: "Choose language", readAgain: "Read again", historyOpenLabel: "Read the thought for {date}",
+    quoteOpen: "“", quoteClose: "”",
+    favoriteCountZero: "saved thoughts", favoriteCountTwo: "saved thoughts", favoriteCountFew: "saved thoughts", favoriteCountOther: "saved thoughts",
+    toastLanguagePreferenceError: "The language changed, but this preference could not be saved.",
+    toastHistorySaveError: "Your journal's start date could not be saved.",
+    toastStorageUnavailable: "Local storage is unavailable on this device.",
+    toastFavoritesSaveError: "Your saved thoughts could not be stored in this browser.",
+    toastLatestDate: "You are already viewing the latest day.",
+    toastHistoryStart: "Your journal begins on your first day with Élan.",
+    toastFavoriteRemoved: "Removed from saved thoughts.", toastFavoriteAdded: "Added to saved thoughts.",
+    toastCopied: "Thought copied.", toastCopyUnavailable: "Copying is not available in this browser.",
+    toastShareError: "The thought could not be shared.",
+    toastRitualUnchecked: "Today's ritual was unchecked.",
+    toastRitualDone: "Well done for taking this moment for yourself.",
+    toastRitualSaveError: "Your ritual could not be saved in this browser.",
+    toastAppInstalled: "Élan is installed on your device.",
+    toastHttpsRequired: "To install Élan, open it from an HTTPS address.",
+    toastInstallInstructions: "Use your browser menu to add Élan to your Home Screen.",
+    toastInstallStarted: "Élan is being installed.",
+    toastInstallCancelled: "Installation cancelled.",
+    toastInstallFailed: "Installation could not start. Try using your browser menu.",
+    toastOfflineUnavailable: "Offline mode could not be enabled at this address."
+  },
+  es: {
+    languageSelect: "Elegir idioma", readAgain: "Volver a leer", historyOpenLabel: "Leer el pensamiento del {date}",
+    quoteOpen: "«", quoteClose: "»",
+    favoriteCountZero: "favoritos", favoriteCountTwo: "favoritos", favoriteCountFew: "favoritos", favoriteCountOther: "favoritos",
+    toastLanguagePreferenceError: "El idioma cambió, pero no se pudo guardar esta preferencia.",
+    toastHistorySaveError: "No se pudo guardar la fecha de inicio de tu diario.",
+    toastStorageUnavailable: "El almacenamiento local no está disponible en este dispositivo.",
+    toastFavoritesSaveError: "No se pudieron guardar tus pensamientos en este navegador.",
+    toastLatestDate: "Ya estás viendo el día más reciente.",
+    toastHistoryStart: "Tu diario empieza el primer día que usas Élan.",
+    toastFavoriteRemoved: "Eliminado de tus favoritos.", toastFavoriteAdded: "Añadido a tus favoritos.",
+    toastCopied: "Pensamiento copiado.", toastCopyUnavailable: "Este navegador no permite copiar.",
+    toastShareError: "No se pudo compartir el pensamiento.",
+    toastRitualUnchecked: "Has desmarcado el ritual de hoy.",
+    toastRitualDone: "Bien hecho por dedicarte este momento.",
+    toastRitualSaveError: "No se pudo guardar tu ritual en este navegador.",
+    toastAppInstalled: "Élan está instalado en tu dispositivo.",
+    toastHttpsRequired: "Para instalar Élan, ábrelo desde una dirección HTTPS.",
+    toastInstallInstructions: "Usa el menú del navegador para añadir Élan a la pantalla de inicio.",
+    toastInstallStarted: "Élan se está instalando.",
+    toastInstallCancelled: "Instalación cancelada.",
+    toastInstallFailed: "No se pudo iniciar la instalación. Prueba desde el menú del navegador.",
+    toastOfflineUnavailable: "No se pudo activar el modo sin conexión en esta dirección."
+  },
+  it: {
+    languageSelect: "Scegli la lingua", readAgain: "Rileggi", historyOpenLabel: "Rileggi il pensiero del {date}",
+    quoteOpen: "«", quoteClose: "»",
+    favoriteCountZero: "preferiti", favoriteCountTwo: "preferiti", favoriteCountFew: "preferiti", favoriteCountOther: "preferiti",
+    toastLanguagePreferenceError: "La lingua è cambiata, ma non è stato possibile salvare la preferenza.",
+    toastHistorySaveError: "Non è stato possibile salvare la data iniziale del diario.",
+    toastStorageUnavailable: "La memoria locale non è disponibile su questo dispositivo.",
+    toastFavoritesSaveError: "Non è stato possibile salvare i pensieri in questo browser.",
+    toastLatestDate: "Stai già visualizzando il giorno più recente.",
+    toastHistoryStart: "Il tuo diario inizia dal primo giorno con Élan.",
+    toastFavoriteRemoved: "Rimosso dai preferiti.", toastFavoriteAdded: "Aggiunto ai preferiti.",
+    toastCopied: "Pensiero copiato.", toastCopyUnavailable: "La copia non è disponibile in questo browser.",
+    toastShareError: "Non è stato possibile condividere il pensiero.",
+    toastRitualUnchecked: "Hai deselezionato il rituale di oggi.",
+    toastRitualDone: "Hai fatto bene a dedicarti questo momento.",
+    toastRitualSaveError: "Non è stato possibile salvare il rituale in questo browser.",
+    toastAppInstalled: "Élan è installato sul tuo dispositivo.",
+    toastHttpsRequired: "Per installare Élan, aprilo da un indirizzo HTTPS.",
+    toastInstallInstructions: "Usa il menu del browser per aggiungere Élan alla schermata Home.",
+    toastInstallStarted: "Installazione di Élan in corso.",
+    toastInstallCancelled: "Installazione annullata.",
+    toastInstallFailed: "Non è stato possibile avviare l'installazione. Prova dal menu del browser.",
+    toastOfflineUnavailable: "Non è stato possibile attivare la modalità offline a questo indirizzo."
+  },
+  de: {
+    languageSelect: "Sprache auswählen", readAgain: "Erneut lesen", historyOpenLabel: "Gedanken vom {date} lesen",
+    quoteOpen: "„", quoteClose: "“",
+    favoriteCountZero: "Favoriten", favoriteCountTwo: "Favoriten", favoriteCountFew: "Favoriten", favoriteCountOther: "Favoriten",
+    toastLanguagePreferenceError: "Die Sprache wurde geändert, aber die Einstellung konnte nicht gespeichert werden.",
+    toastHistorySaveError: "Der Starttag deines Journals konnte nicht gespeichert werden.",
+    toastStorageUnavailable: "Der lokale Speicher ist auf diesem Gerät nicht verfügbar.",
+    toastFavoritesSaveError: "Deine gespeicherten Gedanken konnten nicht in diesem Browser abgelegt werden.",
+    toastLatestDate: "Du siehst bereits den neuesten Tag.",
+    toastHistoryStart: "Dein Journal beginnt mit deinem ersten Tag bei Élan.",
+    toastFavoriteRemoved: "Aus den Favoriten entfernt.", toastFavoriteAdded: "Zu den Favoriten hinzugefügt.",
+    toastCopied: "Gedanke kopiert.", toastCopyUnavailable: "Kopieren ist in diesem Browser nicht verfügbar.",
+    toastShareError: "Der Gedanke konnte nicht geteilt werden.",
+    toastRitualUnchecked: "Das heutige Ritual wurde abgewählt.",
+    toastRitualDone: "Gut, dass du dir diesen Moment genommen hast.",
+    toastRitualSaveError: "Dein Ritual konnte nicht in diesem Browser gespeichert werden.",
+    toastAppInstalled: "Élan ist auf deinem Gerät installiert.",
+    toastHttpsRequired: "Öffne Élan zum Installieren über eine HTTPS-Adresse.",
+    toastInstallInstructions: "Füge Élan über das Browsermenü zum Startbildschirm hinzu.",
+    toastInstallStarted: "Élan wird installiert.",
+    toastInstallCancelled: "Installation abgebrochen.",
+    toastInstallFailed: "Die Installation konnte nicht gestartet werden. Versuche es über das Browsermenü.",
+    toastOfflineUnavailable: "Der Offline-Modus konnte für diese Adresse nicht aktiviert werden."
+  },
+  pt: {
+    languageSelect: "Escolher idioma", readAgain: "Voltar a ler", historyOpenLabel: "Reler o pensamento de {date}",
+    quoteOpen: "«", quoteClose: "»",
+    favoriteCountZero: "favoritos", favoriteCountTwo: "favoritos", favoriteCountFew: "favoritos", favoriteCountOther: "favoritos",
+    toastLanguagePreferenceError: "O idioma mudou, mas não foi possível guardar esta preferência.",
+    toastHistorySaveError: "Não foi possível guardar a data de início do teu diário.",
+    toastStorageUnavailable: "O armazenamento local não está disponível neste dispositivo.",
+    toastFavoritesSaveError: "Não foi possível guardar os teus pensamentos neste navegador.",
+    toastLatestDate: "Já estás a ver o dia mais recente.",
+    toastHistoryStart: "O teu diário começa no teu primeiro dia com Élan.",
+    toastFavoriteRemoved: "Removido dos favoritos.", toastFavoriteAdded: "Adicionado aos favoritos.",
+    toastCopied: "Pensamento copiado.", toastCopyUnavailable: "Não é possível copiar neste navegador.",
+    toastShareError: "Não foi possível partilhar o pensamento.",
+    toastRitualUnchecked: "Desmarcaste o ritual de hoje.",
+    toastRitualDone: "Fizeste bem em reservar este momento para ti.",
+    toastRitualSaveError: "Não foi possível guardar o teu ritual neste navegador.",
+    toastAppInstalled: "O Élan está instalado no teu dispositivo.",
+    toastHttpsRequired: "Para instalar o Élan, abre-o através de um endereço HTTPS.",
+    toastInstallInstructions: "Usa o menu do navegador para adicionar o Élan ao ecrã principal.",
+    toastInstallStarted: "A instalação do Élan está em curso.",
+    toastInstallCancelled: "Instalação cancelada.",
+    toastInstallFailed: "Não foi possível iniciar a instalação. Tenta através do menu do navegador.",
+    toastOfflineUnavailable: "Não foi possível ativar o modo sem ligação neste endereço."
+  },
+  ar: {
+    languageSelect: "اختيار اللغة", readAgain: "إعادة القراءة", historyOpenLabel: "قراءة فكرة يوم {date}",
+    quoteOpen: "«", quoteClose: "»",
+    favoriteCountZero: "أفكار محفوظة", favoriteCountTwo: "فكرتان محفوظتان",
+    favoriteCountFew: "أفكار محفوظة", favoriteCountOther: "فكرة محفوظة",
+    toastLanguagePreferenceError: "تغيرت اللغة، لكن تعذر حفظ هذا الاختيار.",
+    toastHistorySaveError: "تعذر حفظ تاريخ بدء يومياتك.",
+    toastStorageUnavailable: "التخزين المحلي غير متاح على هذا الجهاز.",
+    toastFavoritesSaveError: "تعذر حفظ أفكارك في هذا المتصفح.",
+    toastLatestDate: "أنت تعرض أحدث يوم بالفعل.",
+    toastHistoryStart: "تبدأ يومياتك من أول يوم لك مع Élan.",
+    toastFavoriteRemoved: "أُزيلت من المحفوظات.", toastFavoriteAdded: "أُضيفت إلى المحفوظات.",
+    toastCopied: "نُسخت الفكرة.", toastCopyUnavailable: "النسخ غير متاح في هذا المتصفح.",
+    toastShareError: "تعذرت مشاركة الفكرة.",
+    toastRitualUnchecked: "ألغيت تحديد لحظتك لهذا اليوم.",
+    toastRitualDone: "أحسنت، لقد خصصت هذه اللحظة لنفسك.",
+    toastRitualSaveError: "تعذر حفظ لحظتك في هذا المتصفح.",
+    toastAppInstalled: "تم تثبيت Élan على جهازك.",
+    toastHttpsRequired: "لتثبيت Élan، افتحه من عنوان HTTPS.",
+    toastInstallInstructions: "استخدم قائمة المتصفح لإضافة Élan إلى الشاشة الرئيسية.",
+    toastInstallStarted: "جارٍ تثبيت Élan.",
+    toastInstallCancelled: "أُلغِي التثبيت.",
+    toastInstallFailed: "تعذر بدء التثبيت. حاول استخدام قائمة المتصفح.",
+    toastOfflineUnavailable: "تعذر تفعيل وضع عدم الاتصال لهذا العنوان."
+  }
+};
+
+export const SUPPORTED_LANGUAGES = Object.freeze(Object.keys(translations));
+
 export function resolveLanguage(language) {
-  const code = String(language || "fr").toLowerCase().split("-")[0];
+  const code = String(language || "fr").toLowerCase().replace(/_/g, "-").split("-")[0];
   return Object.prototype.hasOwnProperty.call(translations, code) ? code : "fr";
 }
 
 export function getTranslations(language) {
-  return translations[resolveLanguage(language)];
+  const code = resolveLanguage(language);
+  return { ...translations[code], ...dynamicTranslations[code] };
 }
 
 export function applyTranslations(language) {
   const code = resolveLanguage(language);
   const dictionary = getTranslations(code);
   document.documentElement.lang = code;
+  document.documentElement.dir = code === "ar" ? "rtl" : "ltr";
   document.title = dictionary.pageTitle;
   document.querySelector('meta[name="description"]').content = dictionary.pageDescription;
+  const languageSelect = document.getElementById("language-select");
+  if (languageSelect) {
+    languageSelect.value = code;
+    languageSelect.setAttribute("aria-label", dictionary.languageSelect);
+  }
   document.querySelectorAll("[data-i18n]").forEach((element) => {
     const translated = dictionary[element.dataset.i18n];
     if (translated) element.textContent = translated;
@@ -311,7 +539,7 @@ export function applyTranslations(language) {
 
 export function generateLocalizedQuote(date, language) {
   const code = resolveLanguage(language);
-  const dictionary = translations[code];
+  const dictionary = getTranslations(code);
   const themes = quoteThemes[code];
   const day = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
   let cycle = Math.abs(day);

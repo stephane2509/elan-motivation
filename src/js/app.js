@@ -2,8 +2,9 @@ import {
   applyTranslations,
   generateLocalizedQuote,
   getTranslations,
-  resolveLanguage
-} from "./i18n.js?v=5";
+  resolveLanguage,
+  SUPPORTED_LANGUAGES
+} from "./i18n.js?v=6";
 
 const DAY_MS = 86400000;
 const HISTORY_PAGE_SIZE = 8;
@@ -11,11 +12,31 @@ const STORAGE_KEYS = {
   favorites: "elan-offline-favorites-v1",
   ritual: "elan-offline-ritual-v1",
   firstUse: "elan-first-use-v1",
+  language: "elan-language-v1",
   notificationId: "elan-notification-id-v1",
   notificationTime: "elan-notification-time-v1"
 };
-const language = resolveLanguage(navigator.language);
-const labels = getTranslations(language);
+
+function readPreferredLanguage() {
+  try {
+    const savedLanguage = localStorage.getItem(STORAGE_KEYS.language);
+    if (savedLanguage) return resolveLanguage(savedLanguage);
+  } catch (error) {
+    console.warn("Impossible de lire la langue préférée :", error);
+  }
+
+  const browserLanguages = Array.isArray(navigator.languages) && navigator.languages.length
+    ? navigator.languages
+    : [navigator.language];
+  for (const browserLanguage of browserLanguages) {
+    const code = String(browserLanguage || "").toLowerCase().replace(/_/g, "-").split("-")[0];
+    if (SUPPORTED_LANGUAGES.includes(code)) return code;
+  }
+  return "fr";
+}
+
+let language = readPreferredLanguage();
+let labels = getTranslations(language);
 const notificationApi = document.querySelector('meta[name="elan-notifications-api"]').content.trim().replace(/\/+$/, "");
 let toastTimer;
 
@@ -316,7 +337,7 @@ function readFirstUseDate() {
     localStorage.setItem(STORAGE_KEYS.firstUse, toDateKey(earliestDate));
     return earliestDate;
   } catch (error) {
-    showToast("Le début de ton historique n'a pas pu être enregistré.");
+    showToast(labels.toastHistorySaveError);
     return today;
   }
 }
@@ -330,7 +351,7 @@ function readFavoriteDates() {
       return date && compareDays(date, today) <= 0 && compareDays(date, firstUseDate) >= 0;
     }))];
   } catch (error) {
-    showToast("Le stockage local est indisponible sur cet appareil.");
+    showToast(labels.toastStorageUnavailable);
     return [];
   }
 }
@@ -352,7 +373,7 @@ function persistFavorites() {
     localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(favoriteDates));
     return true;
   } catch (error) {
-    showToast("Impossible d'enregistrer tes favoris dans ce navigateur.");
+    showToast(labels.toastFavoritesSaveError);
     return false;
   }
 }
@@ -379,7 +400,7 @@ function renderSelectedQuote() {
   quoteText.classList.remove("quote-enter");
   void quoteText.offsetWidth;
   quoteText.classList.add("quote-enter");
-  document.getElementById("quote-author").textContent = "— " + (language === "fr" ? labels.quoteAuthor : quote.author);
+  document.getElementById("quote-author").textContent = language === "ar" ? labels.quoteAuthor : "— " + labels.quoteAuthor;
   document.getElementById("quote-status").textContent = isToday ? labels.quoteStatusToday : labels.quoteStatusPast;
   document.getElementById("daily-ritual").classList.toggle("hidden", !isToday);
   updateFavoriteButton(quote);
@@ -398,11 +419,11 @@ function updateDateNavigation() {
 function selectDate(date) {
   const candidate = startOfDay(date);
   if (compareDays(candidate, today) > 0) {
-    showToast("Tu es déjà à la date la plus récente.");
+    showToast(labels.toastLatestDate);
     return;
   }
   if (compareDays(candidate, firstUseDate) < 0) {
-    showToast("Ton journal commence avec ta première journée sur Élan.");
+    showToast(labels.toastHistoryStart);
     return;
   }
   selectedDate = candidate;
@@ -422,15 +443,15 @@ function historyCard(date) {
   dateLabel.textContent = formatLongDate(date);
   const text = document.createElement("p");
   text.className = "mt-2 max-w-2xl font-serif text-lg italic leading-snug text-ink";
-  text.textContent = "“" + quote.text + "”";
+  text.textContent = labels.quoteOpen + quote.text + labels.quoteClose;
   details.append(dateLabel, text);
 
   const openButton = document.createElement("button");
   openButton.type = "button";
   openButton.dataset.date = quote.dateKey;
   openButton.className = "shrink-0 self-start rounded-full border border-ink/10 px-4 py-2.5 text-xs font-bold text-ink transition hover:border-moss hover:text-moss sm:self-auto";
-  openButton.textContent = "Relire";
-  openButton.setAttribute("aria-label", "Relire la citation du " + formatLongDate(date));
+  openButton.textContent = labels.readAgain;
+  openButton.setAttribute("aria-label", labels.historyOpenLabel.replace("{date}", formatLongDate(date)));
   card.append(details, openButton);
   return card;
 }
@@ -460,7 +481,7 @@ function favoriteCard(date) {
   dateLabel.textContent = formatLongDate(date);
   const text = document.createElement("blockquote");
   text.className = "mt-6 font-serif text-xl italic leading-snug text-ink";
-  text.textContent = "“" + quote.text + "”";
+  text.textContent = labels.quoteOpen + quote.text + labels.quoteClose;
   const actions = document.createElement("div");
   actions.className = "mt-5 flex items-center justify-between gap-3";
   const category = document.createElement("span");
@@ -470,7 +491,7 @@ function favoriteCard(date) {
   openButton.type = "button";
   openButton.dataset.date = quote.dateKey;
   openButton.className = "rounded-full px-3 py-2 text-xs font-bold text-moss transition hover:bg-[#edf1e9]";
-  openButton.textContent = "Relire ↗";
+  openButton.textContent = labels.readAgain + " ↗";
   actions.append(category, openButton);
   card.append(dateLabel, text, actions);
   return card;
@@ -489,7 +510,20 @@ function renderFavorites() {
     empty.textContent = labels.favoritesEmpty;
     list.replaceChildren(empty);
   }
-  document.getElementById("favorite-count").textContent = dates.length + " " + (dates.length > 1 ? labels.favoriteCountMany : labels.favoriteCountOne);
+  let countLabel = dates.length === 1 ? labels.favoriteCountOne : labels.favoriteCountMany;
+  if (language === "ar") {
+    const pluralCategory = new Intl.PluralRules(language).select(dates.length);
+    countLabel = {
+      zero: labels.favoriteCountZero,
+      one: labels.favoriteCountOne,
+      two: labels.favoriteCountTwo,
+      few: labels.favoriteCountFew,
+      many: labels.favoriteCountMany,
+      other: labels.favoriteCountOther
+    }[pluralCategory];
+  }
+  document.getElementById("favorite-count").textContent =
+    `${new Intl.NumberFormat(language).format(dates.length)} ${countLabel}`;
 }
 
 function toggleFavorite() {
@@ -504,11 +538,11 @@ function toggleFavorite() {
   }
   updateFavoriteButton(quoteFor(selectedDate));
   renderFavorites();
-  showToast(alreadySaved ? "Retirée de tes favoris." : "Ajoutée à tes favoris.");
+  showToast(alreadySaved ? labels.toastFavoriteRemoved : labels.toastFavoriteAdded);
 }
 
 function quoteToShare(quote) {
-  return `« ${quote.text} » — ${quote.author} (${formatLongDate(selectedDate)})`;
+  return `${labels.quoteOpen}${quote.text}${labels.quoteClose} — ${quote.author} (${formatLongDate(selectedDate)})`;
 }
 
 async function copyQuote() {
@@ -519,7 +553,7 @@ async function copyQuote() {
     } else {
       throw new Error("Clipboard API unavailable");
     }
-    showToast("La citation est copiée.");
+    showToast(labels.toastCopied);
   } catch (error) {
     const textarea = document.createElement("textarea");
     textarea.value = text;
@@ -527,13 +561,15 @@ async function copyQuote() {
     textarea.className = "fixed left-[-9999px] top-0";
     document.body.append(textarea);
     textarea.select();
-    const copied = document.execCommand("copy");
-    textarea.remove();
-    if (copied) {
-      showToast("La citation est copiée.");
-    } else {
-      showToast("La copie n'est pas disponible dans ce navigateur.");
+    let copied = false;
+    try {
+      copied = document.execCommand("copy");
+    } catch (copyError) {
+      console.warn("La copie de secours a échoué :", copyError);
+    } finally {
+      textarea.remove();
     }
+    showToast(copied ? labels.toastCopied : labels.toastCopyUnavailable);
   }
 }
 
@@ -549,7 +585,7 @@ async function shareQuote() {
       text: quoteToShare(quote)
     });
   } catch (error) {
-    if (error.name !== "AbortError") showToast("Le partage n'a pas pu être effectué.");
+    if (error.name !== "AbortError") showToast(labels.toastShareError);
   }
 }
 
@@ -559,7 +595,7 @@ function updateRitualButton() {
   try {
     completed = localStorage.getItem(STORAGE_KEYS.ritual) === todayKey;
   } catch (error) {
-    showToast("Le stockage local est indisponible sur cet appareil.");
+    showToast(labels.toastStorageUnavailable);
   }
   button.setAttribute("aria-pressed", String(completed));
   button.textContent = completed ? labels.ritualDone : labels.ritualButton;
@@ -573,14 +609,14 @@ function toggleRitual() {
     const completed = localStorage.getItem(STORAGE_KEYS.ritual) === todayKey;
     if (completed) {
       localStorage.removeItem(STORAGE_KEYS.ritual);
-      showToast("Ton rituel du jour a été décoché.");
+      showToast(labels.toastRitualUnchecked);
     } else {
       localStorage.setItem(STORAGE_KEYS.ritual, todayKey);
-      showToast("Bravo, tu as pris ce moment pour toi.");
+      showToast(labels.toastRitualDone);
     }
     updateRitualButton();
   } catch (error) {
-    showToast("Impossible d'enregistrer ton rituel dans ce navigateur.");
+    showToast(labels.toastRitualSaveError);
   }
 }
 
@@ -789,6 +825,52 @@ function initializeNotificationPanel() {
 
 initializeNotificationPanel();
 
+let notificationLanguageSync = Promise.resolve();
+document.getElementById("language-select").addEventListener("change", (event) => {
+  const nextLanguage = resolveLanguage(event.target.value);
+  if (nextLanguage === language) return;
+
+  language = nextLanguage;
+  labels = getTranslations(language);
+  applyTranslations(language);
+
+  try {
+    localStorage.setItem(STORAGE_KEYS.language, language);
+  } catch (error) {
+    console.error("Impossible d'enregistrer la langue préférée :", error);
+    showToast(labels.toastLanguagePreferenceError);
+  }
+
+  renderSelectedQuote();
+  renderHistory();
+  renderFavorites();
+  updateRitualButton();
+  setNotificationStatus("");
+  const toast = document.getElementById("toast");
+  toast.textContent = "";
+  toast.classList.add("translate-y-3", "opacity-0");
+  toast.classList.remove("translate-y-0", "opacity-100");
+  window.clearTimeout(toastTimer);
+
+  notificationLanguageSync = notificationLanguageSync.then(async () => {
+    if (language !== nextLanguage) return;
+    try {
+      const savedId = localStorage.getItem(STORAGE_KEYS.notificationId);
+      if (!savedId || !notificationApi || !("serviceWorker" in navigator)) return;
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.getSubscription();
+      if (!subscription) return;
+      await saveNotificationSubscription(subscription);
+      if (language === nextLanguage) {
+        setNotificationStatus(notificationTimeMessage("notificationsEnabled"));
+      }
+    } catch (error) {
+      console.error("Impossible de mettre à jour la langue des rappels :", error);
+      if (language === nextLanguage) setNotificationStatus(labels.notificationsError);
+    }
+  });
+});
+
 const installButton = document.getElementById("install-app");
 const installDialog = document.getElementById("install-dialog");
 
@@ -806,12 +888,12 @@ window.addEventListener("appinstalled", () => {
   deferredInstallPrompt = null;
   document.documentElement.classList.add("is-installed");
   installButton.classList.add("hidden");
-  showToast("Élan est installé sur ton appareil.");
+  showToast(labels.toastAppInstalled);
 });
 
 installButton.addEventListener("click", async () => {
   if (location.protocol === "file:") {
-    showToast("Pour installer Élan, ouvre-le depuis une adresse HTTPS.");
+    showToast(labels.toastHttpsRequired);
     return;
   }
 
@@ -819,7 +901,7 @@ installButton.addEventListener("click", async () => {
     if (typeof installDialog.showModal === "function") {
       installDialog.showModal();
     } else {
-      showToast("Utilise le menu de ton navigateur pour ajouter Élan à l'écran d'accueil.");
+      showToast(labels.toastInstallInstructions);
     }
     return;
   }
@@ -829,10 +911,10 @@ installButton.addEventListener("click", async () => {
   try {
     await prompt.prompt();
     const choice = await prompt.userChoice;
-    showToast(choice.outcome === "accepted" ? "Élan est en cours d'installation." : "Installation annulée.");
+    showToast(choice.outcome === "accepted" ? labels.toastInstallStarted : labels.toastInstallCancelled);
   } catch (error) {
     console.error("Impossible d'afficher la demande d'installation :", error);
-    showToast("L'installation n'a pas pu démarrer. Essaie depuis le menu du navigateur.");
+    showToast(labels.toastInstallFailed);
   }
 });
 
@@ -879,7 +961,7 @@ window.addEventListener("load", () => {
 
   navigator.serviceWorker.register("./service-worker.js").catch((error) => {
     console.error("Impossible d'enregistrer le service worker :", error);
-    showToast("Le mode hors connexion n'a pas pu être activé sur cette adresse.");
+    showToast(labels.toastOfflineUnavailable);
   });
 }, { once: true });
 

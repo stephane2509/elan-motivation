@@ -1,11 +1,15 @@
 import { buildPushPayload } from "@block65/webcrypto-web-push";
-import { generateNotificationQuote, resolveLanguage } from "../../src/js/i18n.js";
+import {
+  generateNotificationQuote,
+  resolveLanguage,
+  SUPPORTED_LANGUAGES
+} from "../../src/js/i18n.js";
 
 const BATCH_SIZE = 20;
 const RETRY_DELAY_MS = 5 * 60 * 1000;
 const MAX_RETRIES = 3;
 const MAX_BODY_LENGTH = 16000;
-const SUPPORTED_LANGUAGES = new Set(["fr", "en", "es", "it", "de", "pt"]);
+const SUPPORTED_LANGUAGE_SET = new Set(SUPPORTED_LANGUAGES);
 const ALLOWED_PUSH_HOSTS = [
   "fcm.googleapis.com",
   "web.push.apple.com",
@@ -157,7 +161,7 @@ async function saveSubscription(request, env, origin) {
     || !validSubscription(body.subscription)
     || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(body.time || "")
     || !isValidTimeZone(body.timeZone)
-    || !SUPPORTED_LANGUAGES.has(language)) {
+    || !SUPPORTED_LANGUAGE_SET.has(language)) {
     return jsonResponse({ error: "Subscription preferences are invalid." }, 400, origin, env);
   }
 

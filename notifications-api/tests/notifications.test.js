@@ -1,9 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  getTranslations,
   generateLocalizedQuote,
   generateNotificationQuote,
-  resolveLanguage
+  resolveLanguage,
+  SUPPORTED_LANGUAGES
 } from "../../src/js/i18n.js";
 import notificationWorker, { nextReminderTimestamp } from "../src/worker.js";
 
@@ -43,23 +45,34 @@ test("localized daily thoughts are stable by date and support browser-language f
   assert.deepEqual(english, generateLocalizedQuote(date, "en"));
   assert.match(english.text, /[A-Za-z]/);
   assert.equal(resolveLanguage("unsupported-language"), "fr");
+  assert.equal(resolveLanguage("ar-MA"), "ar");
+  assert.equal(resolveLanguage("it_IT"), "it");
+});
+
+test("every supported language has a complete interface dictionary", () => {
+  const expectedKeys = Object.keys(getTranslations("fr")).sort();
+  for (const language of SUPPORTED_LANGUAGES) {
+    const translations = getTranslations(language);
+    assert.deepEqual(Object.keys(translations).sort(), expectedKeys, language);
+    assert.ok(Object.values(translations).every((value) => typeof value === "string" && value.length > 0), language);
+  }
 });
 
 test("daily reflections are thoughtful and do not repeat within fifteen days", () => {
-  for (const language of ["fr", "en", "es", "it", "de", "pt"]) {
+  for (const language of SUPPORTED_LANGUAGES) {
     const reflections = Array.from({ length: 15 }, (_, offset) => {
       const date = new Date(Date.UTC(2026, 10, 1 + offset));
       return generateLocalizedQuote(date, language);
     });
 
     assert.equal(new Set(reflections.map(({ text }) => text)).size, reflections.length, language);
-    assert.ok(reflections.every(({ text }) => text.includes("?")), language);
+    assert.ok(reflections.every(({ text }) => text.includes("?") || text.includes("؟")), language);
     assert.ok(reflections.every(({ category }) => category.length > 0), language);
   }
 });
 
 test("each language has a full 64,000-day reflection cycle", () => {
-  for (const language of ["fr", "en", "es", "it", "de", "pt"]) {
+  for (const language of SUPPORTED_LANGUAGES) {
     const reflections = Array.from({ length: 64001 }, (_, offset) => {
       const date = new Date(Date.UTC(2026, 0, 1 + offset));
       return generateLocalizedQuote(date, language).text;
@@ -72,7 +85,7 @@ test("each language has a full 64,000-day reflection cycle", () => {
 
 test("push reminders use the same localized thought as the page", () => {
   const date = new Date("2026-11-30T00:00:00Z");
-  for (const language of ["fr", "en", "es", "it", "de", "pt"]) {
+  for (const language of SUPPORTED_LANGUAGES) {
     assert.equal(
       generateNotificationQuote(date, language).body,
       generateLocalizedQuote(date, language).text

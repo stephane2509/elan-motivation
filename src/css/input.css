@@ -88,6 +88,15 @@
   display: none !important;
 }
 
+html[lang="ar"] body,
+html[lang="ar"] .font-serif {
+  font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+}
+
+html[dir="rtl"] #quote-author {
+  direction: rtl;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-sun,
   .hero-orbit,
