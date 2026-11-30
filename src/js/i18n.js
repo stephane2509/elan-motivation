@@ -1,3 +1,5 @@
+import { quoteThemes } from "./reflections.js";
+
 const translations = {
   fr: {
     navToday: "Aujourd'hui", navHistory: "Historique", navFavorites: "Favoris",
@@ -43,7 +45,7 @@ const translations = {
     notificationsDenied: "Les notifications sont bloquées. Tu peux les autoriser dans les réglages de ton navigateur.",
     notificationsError: "Impossible d'activer les rappels pour le moment. Réessaie dans un instant.",
     notificationsNotReady: "Les rappels quotidiens ne sont pas encore configurés.",
-    category: "Élan", notificationTitle: "Ton petit élan du jour", notificationBody: "Une nouvelle journée, une nouvelle possibilité."
+    notificationTitle: "Ton petit élan du jour", notificationBody: "Une nouvelle journée, une nouvelle possibilité."
   },
   en: {
     navToday: "Today", navHistory: "Journal", navFavorites: "Saved",
@@ -89,7 +91,7 @@ const translations = {
     notificationsDenied: "Notifications are blocked. You can allow them in your browser settings.",
     notificationsError: "Reminders couldn't be enabled right now. Please try again.",
     notificationsNotReady: "Daily reminders haven't been set up yet.",
-    category: "Momentum", notificationTitle: "A little momentum for today",
+    notificationTitle: "A little momentum for today",
     notificationBody: "A new day is a new possibility."
   },
   es: {
@@ -136,7 +138,7 @@ const translations = {
     notificationsDenied: "Las notificaciones están bloqueadas. Puedes permitirlas en los ajustes del navegador.",
     notificationsError: "No se pudieron activar los recordatorios. Inténtalo de nuevo.",
     notificationsNotReady: "Los recordatorios diarios aún no están configurados.",
-    category: "Impulso", notificationTitle: "Un pequeño impulso para hoy",
+    notificationTitle: "Un pequeño impulso para hoy",
     notificationBody: "Un nuevo día trae una nueva posibilidad."
   },
   it: {
@@ -183,7 +185,7 @@ const translations = {
     notificationsDenied: "Le notifiche sono bloccate. Puoi attivarle nelle impostazioni del browser.",
     notificationsError: "Impossibile attivare i promemoria. Riprova tra poco.",
     notificationsNotReady: "I promemoria quotidiani non sono ancora configurati.",
-    category: "Slancio", notificationTitle: "Un piccolo slancio per oggi",
+    notificationTitle: "Un piccolo slancio per oggi",
     notificationBody: "Un nuovo giorno, una nuova possibilità."
   },
   de: {
@@ -230,7 +232,7 @@ const translations = {
     notificationsDenied: "Benachrichtigungen sind gesperrt. Du kannst sie in den Browsereinstellungen erlauben.",
     notificationsError: "Erinnerungen konnten gerade nicht aktiviert werden. Bitte versuche es erneut.",
     notificationsNotReady: "Tägliche Erinnerungen sind noch nicht eingerichtet.",
-    category: "Auftrieb", notificationTitle: "Ein wenig Auftrieb für heute",
+    notificationTitle: "Ein wenig Auftrieb für heute",
     notificationBody: "Ein neuer Tag bringt eine neue Möglichkeit."
   },
   pt: {
@@ -277,42 +279,9 @@ const translations = {
     notificationsDenied: "As notificações estão bloqueadas. Podes permiti-las nas definições do navegador.",
     notificationsError: "Não foi possível ativar os lembretes. Tenta novamente daqui a pouco.",
     notificationsNotReady: "Os lembretes diários ainda não estão configurados.",
-    category: "Ânimo", notificationTitle: "Um pequeno incentivo para hoje",
+    notificationTitle: "Um pequeno incentivo para hoje",
     notificationBody: "Um novo dia traz uma nova possibilidade."
   }
-};
-
-const quoteFragments = {
-  fr: [
-    ["Fais un petit pas vers ce qui compte pour toi.", "Commence même si tout n'est pas parfait.", "Accorde-toi le droit de recommencer.", "Choisis une seule chose et commence doucement.", "Prends le temps dont tu as besoin.", "Demande du soutien si tu en as besoin.", "Célèbre le progrès, même discret.", "Avance sans te comparer aux autres.", "Fais une pause sans culpabiliser.", "Écoute ce qui compte vraiment pour toi.", "Essaie encore, autrement si nécessaire.", "Sois fier d'être encore en chemin."],
-    ["Ta valeur ne dépend pas de ta productivité.", "Un petit pas reste un vrai progrès.", "Le repos fait aussi partie du chemin.", "Tu n'as pas besoin de tout réussir aujourd'hui.", "Ton rythme t'appartient.", "Tu peux apprendre en avançant.", "Chaque début imparfait compte.", "Tu as le droit de changer de direction.", "Demander de l'aide est une force.", "Une journée difficile ne décide pas de la suite.", "Tu as déjà traversé des moments compliqués.", "La confiance se construit avec le temps."],
-    ["Tu avances déjà, à ta manière.", "Laisse-toi le temps de grandir.", "Tu peux repartir de là où tu es.", "Ce que tu fais aujourd'hui compte.", "La suite peut être plus légère.", "Tu n'as pas à tout porter seul.", "Il y a encore de belles possibilités.", "Un nouveau départ reste possible.", "Tu mérites patience et douceur.", "Continue un jour à la fois.", "Tu es capable de trouver ton prochain pas.", "Fais confiance au chemin que tu construis."]
-  ],
-  en: [
-    ["Take one small step toward what matters to you.", "Begin before everything feels perfect.", "Give yourself permission to start again.", "Choose one thing and start gently.", "Take the time you need.", "Ask for support if you need it.", "Celebrate even the quiet progress.", "Move forward without comparing your path.", "Take a break without guilt.", "Listen to what truly matters to you.", "Try again, in a different way if needed.", "Be proud that you are still on your way."],
-    ["Your worth isn't measured by your productivity.", "A small step is real progress.", "Rest is part of the journey too.", "You don't need to get everything right today.", "Your pace belongs to you.", "You can learn as you go.", "Every imperfect beginning counts.", "You are allowed to change direction.", "Asking for help is a strength.", "One hard day doesn't decide what comes next.", "You've made it through difficult moments before.", "Confidence grows with time."],
-    ["You are already moving forward in your own way.", "Give yourself time to grow.", "You can begin again from where you are.", "What you do today matters.", "The next chapter can feel lighter.", "You don't have to carry it all alone.", "There are still good possibilities ahead.", "A fresh start is always possible.", "You deserve patience and kindness.", "Keep going one day at a time.", "You can find your next step.", "Trust the path you are creating."]
-  ],
-  es: [
-    ["Da un pequeño paso hacia lo que de verdad importa.", "Empieza aunque no todo sea perfecto.", "Date permiso para volver a empezar.", "Elige una cosa y empieza con calma.", "Tómate el tiempo que necesitas.", "Pide apoyo si lo necesitas.", "Celebra incluso los avances pequeños.", "Avanza sin comparar tu camino.", "Descansa sin sentir culpa.", "Escucha lo que de verdad importa.", "Inténtalo otra vez, de otra manera si hace falta.", "Siéntete orgulloso de seguir adelante."],
-    ["Tu valor no depende de cuánto produces.", "Un pequeño paso también es progreso.", "Descansar también forma parte del camino.", "No tienes que hacerlo todo bien hoy.", "Tu ritmo te pertenece.", "Puedes aprender mientras avanzas.", "Cada comienzo imperfecto cuenta.", "Puedes cambiar de rumbo.", "Pedir ayuda también es una fortaleza.", "Un día difícil no decide lo que viene.", "Ya has superado momentos complicados.", "La confianza se construye con tiempo."],
-    ["Ya estás avanzando a tu manera.", "Date tiempo para crecer.", "Puedes volver a empezar desde donde estás.", "Lo que haces hoy importa.", "Lo que viene puede ser más ligero.", "No tienes que cargar con todo a solas.", "Todavía hay buenas posibilidades.", "Siempre es posible empezar de nuevo.", "Mereces paciencia y amabilidad.", "Sigue, un día a la vez.", "Puedes encontrar tu próximo paso.", "Confía en el camino que estás creando."]
-  ],
-  it: [
-    ["Fai un piccolo passo verso ciò che conta davvero.", "Comincia anche se non è tutto perfetto.", "Concediti il permesso di ricominciare.", "Scegli una cosa e inizia con calma.", "Prenditi il tempo di cui hai bisogno.", "Chiedi sostegno se ne hai bisogno.", "Festeggia anche i progressi più piccoli.", "Vai avanti senza paragonare il tuo percorso.", "Fai una pausa senza sentirti in colpa.", "Ascolta ciò che conta davvero per te.", "Riprova, anche in modo diverso.", "Sii fiero di essere ancora in cammino."],
-    ["Il tuo valore non dipende da quanto produci.", "Un piccolo passo è comunque un progresso.", "Anche il riposo fa parte del percorso.", "Oggi non devi fare tutto alla perfezione.", "Il tuo ritmo appartiene a te.", "Puoi imparare strada facendo.", "Ogni inizio imperfetto conta.", "Puoi cambiare direzione.", "Chiedere aiuto è una forza.", "Una giornata difficile non decide il futuro.", "Hai già superato momenti complicati.", "La fiducia cresce con il tempo."],
-    ["Stai già andando avanti a modo tuo.", "Concediti il tempo di crescere.", "Puoi ricominciare da dove sei.", "Quello che fai oggi conta.", "Il prossimo capitolo può essere più leggero.", "Non devi portare tutto da solo.", "Ci sono ancora tante possibilità.", "Un nuovo inizio è sempre possibile.", "Meriti pazienza e gentilezza.", "Continua, un giorno alla volta.", "Puoi trovare il tuo prossimo passo.", "Fidati del percorso che stai creando."]
-  ],
-  de: [
-    ["Mach einen kleinen Schritt auf das zu, was dir wichtig ist.", "Fang an, auch wenn noch nicht alles perfekt ist.", "Erlaube dir, neu anzufangen.", "Wähle eine Sache und beginne ganz ruhig.", "Nimm dir die Zeit, die du brauchst.", "Bitte um Unterstützung, wenn du sie brauchst.", "Feiere auch kleine Fortschritte.", "Geh deinen Weg, ohne dich zu vergleichen.", "Mach eine Pause ohne schlechtes Gewissen.", "Hör auf das, was dir wirklich wichtig ist.", "Versuch es noch einmal, wenn nötig anders.", "Sei stolz darauf, dass du weitergehst."],
-    ["Dein Wert hängt nicht von deiner Leistung ab.", "Ein kleiner Schritt ist echter Fortschritt.", "Ruhe gehört auch zum Weg.", "Du musst heute nicht alles schaffen.", "Dein Tempo gehört dir.", "Du kannst unterwegs dazulernen.", "Jeder unvollkommene Anfang zählt.", "Du darfst die Richtung ändern.", "Um Hilfe zu bitten ist eine Stärke.", "Ein schwieriger Tag bestimmt nicht, was kommt.", "Du hast schon schwierige Zeiten gemeistert.", "Vertrauen wächst mit der Zeit."],
-    ["Du gehst bereits auf deine Weise weiter.", "Gib dir Zeit zum Wachsen.", "Du kannst genau dort neu beginnen, wo du bist.", "Was du heute tust, zählt.", "Das nächste Kapitel darf leichter sein.", "Du musst nicht alles allein tragen.", "Es gibt noch viele gute Möglichkeiten.", "Ein Neuanfang ist immer möglich.", "Du verdienst Geduld und Freundlichkeit.", "Geh weiter, einen Tag nach dem anderen.", "Du findest deinen nächsten Schritt.", "Vertrau dem Weg, den du gerade gehst."]
-  ],
-  pt: [
-    ["Dá um pequeno passo em direção ao que realmente importa.", "Começa, mesmo que ainda não esteja tudo perfeito.", "Dá a ti próprio permissão para recomeçar.", "Escolhe uma coisa e começa com calma.", "Vai ao teu ritmo.", "Pede apoio se precisares.", "Celebra até os progressos mais pequenos.", "Avança sem comparar o teu caminho.", "Faz uma pausa sem culpa.", "Ouve aquilo que realmente importa para ti.", "Tenta outra vez, de outra forma se for preciso.", "Tem orgulho em continuares a caminho."],
-    ["O teu valor não depende da tua produtividade.", "Um pequeno passo também é progresso.", "Descansar também faz parte do caminho.", "Não precisas de fazer tudo bem hoje.", "O teu ritmo é teu.", "Podes aprender enquanto avanças.", "Cada começo imperfeito conta.", "Podes mudar de direção.", "Pedir ajuda é uma força.", "Um dia difícil não decide o que vem a seguir.", "Já ultrapassaste momentos difíceis.", "A confiança cresce com o tempo."],
-    ["Já estás a avançar à tua maneira.", "Dá tempo a ti próprio para crescer.", "Podes recomeçar exatamente onde estás.", "O que fazes hoje importa.", "O próximo capítulo pode ser mais leve.", "Não tens de carregar tudo sozinho.", "Ainda há boas possibilidades.", "Um novo começo é sempre possível.", "Mereces paciência e bondade.", "Continua, um dia de cada vez.", "Vais encontrar o próximo passo.", "Confia no caminho que estás a construir."]
-  ]
 };
 
 export function resolveLanguage(language) {
@@ -343,13 +312,18 @@ export function applyTranslations(language) {
 export function generateLocalizedQuote(date, language) {
   const code = resolveLanguage(language);
   const dictionary = translations[code];
-  const fragments = quoteFragments[code];
+  const themes = quoteThemes[code];
   const day = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
-  const indexes = fragments.map((items, position) => {
-    const divisor = Math.pow(items.length, position);
-    return Math.abs(Math.floor(day / divisor)) % items.length;
+  const absoluteDay = Math.abs(day);
+  const theme = themes[absoluteDay % themes.length];
+  const cycle = Math.floor(absoluteDay / themes.length);
+  const indexes = theme.fragments.map((items, position) => {
+    const divisor = theme.fragments
+      .slice(0, position)
+      .reduce((product, previous) => product * previous.length, 1);
+    return Math.floor(cycle / divisor) % items.length;
   });
-  const text = indexes.map((index, position) => fragments[position][index]).join(" ");
+  const text = indexes.map((index, position) => theme.fragments[position][index]).join(" ");
 
   return {
     dateKey: [
@@ -357,7 +331,7 @@ export function generateLocalizedQuote(date, language) {
       String(date.getMonth() + 1).padStart(2, "0"),
       String(date.getDate()).padStart(2, "0")
     ].join("-"),
-    category: dictionary.category,
+    category: theme.category,
     text,
     author: dictionary.quoteAuthor
   };

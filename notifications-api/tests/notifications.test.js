@@ -45,6 +45,31 @@ test("localized daily thoughts are stable by date and support browser-language f
   assert.equal(resolveLanguage("unsupported-language"), "fr");
 });
 
+test("daily reflections are thoughtful and do not repeat within fifteen days", () => {
+  for (const language of ["fr", "en", "es", "it", "de", "pt"]) {
+    const reflections = Array.from({ length: 15 }, (_, offset) => {
+      const date = new Date(Date.UTC(2026, 10, 1 + offset));
+      return generateLocalizedQuote(date, language);
+    });
+
+    assert.equal(new Set(reflections.map(({ text }) => text)).size, reflections.length, language);
+    assert.ok(reflections.every(({ text }) => text.includes("?")), language);
+    assert.ok(reflections.every(({ category }) => category.length > 0), language);
+  }
+});
+
+test("each language has a full 500-day reflection cycle", () => {
+  for (const language of ["fr", "en", "es", "it", "de", "pt"]) {
+    const reflections = Array.from({ length: 501 }, (_, offset) => {
+      const date = new Date(Date.UTC(2026, 0, 1 + offset));
+      return generateLocalizedQuote(date, language).text;
+    });
+
+    assert.equal(new Set(reflections.slice(0, 500)).size, 500, language);
+    assert.equal(reflections[0], reflections[500], language);
+  }
+});
+
 test("push reminders use the same localized thought as the page", () => {
   const date = new Date("2026-11-30T00:00:00Z");
   for (const language of ["fr", "en", "es", "it", "de", "pt"]) {

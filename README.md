@@ -23,7 +23,7 @@ Pour modifier le design et régénérer le CSS Tailwind, installe les dépendanc
 
 ## Citations et historique
 
-Une pensée déterministe est générée localement pour chaque date. La même date donne toujours la même citation. Le générateur combine des modèles et des banques de phrases, sans API. À la première visite, la date de départ du journal est enregistrée dans le navigateur. L'historique de chaque personne commence ce jour-là et s'enrichit ensuite au fil des jours ; les favoris et le rituel sont eux aussi conservés sur son appareil.
+Une réflexion originale est générée localement pour chaque date, dans la langue du navigateur, autour du temps, des paroles, de l'intégrité et des relations. Elle s'inspire de thèmes universels de sagesse sans reprendre de passages bibliques. La même date donne toujours le même texte, sur le site comme dans la notification. Le cycle contient 500 combinaisons par langue avant de recommencer. À la première visite, la date de départ du journal est enregistrée dans le navigateur. L'historique de chaque personne commence ce jour-là et s'enrichit ensuite au fil des jours ; les favoris et le rituel sont eux aussi conservés sur son appareil.
 
 ## Rappels quotidiens
 
