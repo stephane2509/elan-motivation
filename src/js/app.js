@@ -354,11 +354,15 @@ function renderSelectedQuote() {
   const isToday = toDateKey(selectedDate) === todayKey;
   const quote = generateQuote(selectedDate);
   const dateElement = document.getElementById("quote-date");
+  const quoteText = document.getElementById("quote-text");
   document.getElementById("quote-heading").textContent = isToday ? "Ta pensée du jour" : "Un moment de ton histoire";
   dateElement.textContent = formatLongDate(selectedDate);
   dateElement.dateTime = quote.dateKey;
   document.getElementById("quote-category").textContent = quote.category;
-  document.getElementById("quote-text").textContent = quote.text;
+  quoteText.textContent = quote.text;
+  quoteText.classList.remove("quote-enter");
+  void quoteText.offsetWidth;
+  quoteText.classList.add("quote-enter");
   document.getElementById("quote-author").textContent = "— " + quote.author;
   document.getElementById("quote-status").textContent = isToday
     ? "Prends ce moment pour toi."
@@ -570,6 +574,7 @@ const installButton = document.getElementById("install-app");
 const installDialog = document.getElementById("install-dialog");
 
 if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) {
+  document.documentElement.classList.add("is-installed");
   installButton.classList.add("hidden");
 }
 
@@ -580,6 +585,7 @@ window.addEventListener("beforeinstallprompt", (event) => {
 
 window.addEventListener("appinstalled", () => {
   deferredInstallPrompt = null;
+  document.documentElement.classList.add("is-installed");
   installButton.classList.add("hidden");
   showToast("Élan est installé sur ton appareil.");
 });

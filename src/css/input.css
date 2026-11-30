@@ -6,12 +6,80 @@
 /* Tailwind CSS v4 theme directive. */
 /* stylelint-disable at-rule-no-unknown */
 @theme {
-  --color-paper: #f7f6f1;
-  --color-ink: #20251f;
-  --color-moss: #315b45;
-  --color-lime: #d8f36a;
-  --color-muted: #777b72;
+  --color-paper: #fff8f1;
+  --color-ink: #292631;
+  --color-moss: #287052;
+  --color-lime: #ffc86b;
+  --color-muted: #756e76;
   --font-sans: "Segoe UI", Arial, sans-serif;
   --font-serif: Georgia, "Times New Roman", serif;
 }
 /* stylelint-enable at-rule-no-unknown */
+
+.hero-frame {
+  background: linear-gradient(135deg, #f8d7bd, #f3c8b0 48%, #f9e5be);
+}
+
+.hero-art {
+  background: linear-gradient(145deg, #f3c39f 0%, #efad8d 52%, #e9947c 100%);
+}
+
+.hero-cloud {
+  background: #f9e2c7;
+}
+
+.hero-hill {
+  background: linear-gradient(160deg, #3e8b68, #246247);
+}
+
+.hero-hill-back {
+  background: linear-gradient(160deg, #74a66e, #3b795c);
+}
+
+.hero-sun {
+  background: #ffd273;
+  box-shadow: 0 0 72px 18px rgb(255 210 115 / 45%);
+  animation: sun-drift 7s ease-in-out infinite;
+}
+
+.hero-orbit {
+  animation: orbit-drift 36s linear infinite;
+}
+
+.quote-glow {
+  background: radial-gradient(circle, rgb(255 200 107 / 18%), transparent 68%);
+}
+
+.quote-enter {
+  animation: quote-enter 480ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+@keyframes sun-drift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+@keyframes orbit-drift {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes quote-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (display-mode: standalone) {
+  #install-app { display: none !important; }
+}
+
+.is-installed #install-app {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-sun,
+  .hero-orbit,
+  .quote-enter {
+    animation: none;
+  }
+}
