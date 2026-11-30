@@ -1,9 +1,9 @@
 {
   "id": "./",
-  "name": "Élan — une pensée par jour",
+  "name": "Élan — A thought each day",
   "short_name": "Élan",
-  "description": "Une citation de motivation chaque jour, même hors connexion.",
-  "lang": "fr",
+  "description": "A daily reflection, even offline.",
+  "lang": "en",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -26,13 +26,13 @@
   ],
   "shortcuts": [
     {
-      "name": "Ma citation du jour",
-      "short_name": "Aujourd'hui",
+      "name": "Today's thought",
+      "short_name": "Today",
       "url": "./index.html#citation"
     },
     {
-      "name": "Mes favoris",
-      "short_name": "Favoris",
+      "name": "Saved thoughts",
+      "short_name": "Saved",
       "url": "./index.html#favoris"
     }
   ]

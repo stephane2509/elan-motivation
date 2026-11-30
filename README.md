@@ -1,6 +1,6 @@
 # Élan — application de motivation
 
-Application web statique en français, anglais, espagnol, italien, allemand, portugais et arabe. La langue peut être choisie dans l'en-tête ou détectée depuis les préférences du navigateur ; l'arabe utilise une mise en page de droite à gauche. Une fois ouverte depuis un serveur HTTPS, l'application peut être installée sur téléphone et continuer à fonctionner hors connexion grâce au service worker.
+Application web statique en anglais, français, espagnol, italien, allemand, portugais et arabe. L'anglais est la langue initiale ; chaque personne peut ensuite choisir sa langue dans l'en-tête, et ce choix est conservé sur son appareil. L'arabe utilise une mise en page de droite à gauche. Une fois ouverte depuis un serveur HTTPS, l'application peut être installée sur téléphone et continuer à fonctionner hors connexion grâce au service worker.
 
 ## Structure
 
@@ -25,7 +25,7 @@ Pour modifier le design et régénérer le CSS Tailwind, installe les dépendanc
 
 ## Citations et historique
 
-Une réflexion originale est générée localement pour chaque date, dans la langue choisie (ou, au premier lancement, celle du navigateur), autour de huit thèmes de sagesse et de vie. Elle s'inspire de principes universels sans reprendre de passages bibliques. Chaque pensée associe une idée, un éclairage et une question choisis parmi 40 formulations par langue : cela crée 64 000 combinaisons avant qu'un texte complet puisse revenir, soit environ 175 ans. La même date donne toujours le même texte, sur le site comme dans la notification. À la première visite, la date de départ du journal est enregistrée dans le navigateur. L'historique de chaque personne commence ce jour-là et s'enrichit ensuite au fil des jours ; les favoris, la langue choisie et le rituel sont eux aussi conservés sur son appareil.
+Une réflexion originale est générée localement pour chaque date, dans la langue choisie (anglais par défaut), autour de huit thèmes de sagesse et de vie. Elle s'inspire de principes universels sans reprendre de passages bibliques. Chaque pensée associe une idée, un éclairage et une question choisis parmi 40 formulations par langue : cela crée 64 000 combinaisons avant qu'un texte complet puisse revenir, soit environ 175 ans. La même date donne toujours le même texte, sur le site comme dans la notification. À la première visite, la date de départ du journal est enregistrée dans le navigateur. L'historique de chaque personne commence ce jour-là et s'enrichit ensuite au fil des jours ; les favoris, la langue choisie et le rituel sont eux aussi conservés sur son appareil.
 
 ## Rappels quotidiens
 

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  DEFAULT_LANGUAGE,
   getTranslations,
   generateLocalizedQuote,
   generateNotificationQuote,
@@ -39,12 +40,14 @@ test("daily reminders preserve local time across daylight-saving changes", () =>
   assert.equal(next.toISOString(), "2026-03-29T07:00:00.000Z");
 });
 
-test("localized daily thoughts are stable by date and support browser-language fallback", () => {
+test("localized daily thoughts are stable by date and default to English", () => {
   const date = new Date("2026-11-30T00:00:00Z");
   const english = generateLocalizedQuote(date, "en-GB");
   assert.deepEqual(english, generateLocalizedQuote(date, "en"));
   assert.match(english.text, /[A-Za-z]/);
-  assert.equal(resolveLanguage("unsupported-language"), "fr");
+  assert.equal(DEFAULT_LANGUAGE, "en");
+  assert.equal(resolveLanguage(undefined), "en");
+  assert.equal(resolveLanguage("unsupported-language"), "en");
   assert.equal(resolveLanguage("ar-MA"), "ar");
   assert.equal(resolveLanguage("it_IT"), "it");
 });

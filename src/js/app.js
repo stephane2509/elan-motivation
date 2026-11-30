@@ -1,9 +1,9 @@
 import {
   applyTranslations,
+  DEFAULT_LANGUAGE,
   generateLocalizedQuote,
   getTranslations,
-  resolveLanguage,
-  SUPPORTED_LANGUAGES
+  resolveLanguage
 } from "./i18n.js?v=6";
 
 const DAY_MS = 86400000;
@@ -24,15 +24,7 @@ function readPreferredLanguage() {
   } catch (error) {
     console.warn("Impossible de lire la langue préférée :", error);
   }
-
-  const browserLanguages = Array.isArray(navigator.languages) && navigator.languages.length
-    ? navigator.languages
-    : [navigator.language];
-  for (const browserLanguage of browserLanguages) {
-    const code = String(browserLanguage || "").toLowerCase().replace(/_/g, "-").split("-")[0];
-    if (SUPPORTED_LANGUAGES.includes(code)) return code;
-  }
-  return "fr";
+  return DEFAULT_LANGUAGE;
 }
 
 let language = readPreferredLanguage();

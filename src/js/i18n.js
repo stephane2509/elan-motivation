@@ -504,10 +504,11 @@ const dynamicTranslations = {
 };
 
 export const SUPPORTED_LANGUAGES = Object.freeze(Object.keys(translations));
+export const DEFAULT_LANGUAGE = "en";
 
 export function resolveLanguage(language) {
-  const code = String(language || "fr").toLowerCase().replace(/_/g, "-").split("-")[0];
-  return Object.prototype.hasOwnProperty.call(translations, code) ? code : "fr";
+  const code = String(language || DEFAULT_LANGUAGE).toLowerCase().replace(/_/g, "-").split("-")[0];
+  return Object.prototype.hasOwnProperty.call(translations, code) ? code : DEFAULT_LANGUAGE;
 }
 
 export function getTranslations(language) {
