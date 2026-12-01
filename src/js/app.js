@@ -4,7 +4,7 @@ import {
   generateLocalizedQuote,
   getTranslations,
   resolveLanguage
-} from "./i18n.js?v=6";
+} from "./i18n.js?v=7";
 
 const DAY_MS = 86400000;
 const HISTORY_PAGE_SIZE = 8;
@@ -427,7 +427,7 @@ function selectDate(date) {
 function historyCard(date) {
   const quote = quoteFor(date);
   const card = document.createElement("article");
-  card.className = "flex flex-col justify-between gap-5 rounded-3xl border border-ink/5 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg sm:flex-row sm:items-center sm:p-6";
+  card.className = "journal-page flex flex-col justify-between gap-5 rounded-2xl border border-ink/5 p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg sm:flex-row sm:items-center sm:p-6";
 
   const details = document.createElement("div");
   const dateLabel = document.createElement("p");
@@ -583,6 +583,10 @@ async function shareQuote() {
 
 function updateRitualButton() {
   const button = document.getElementById("ritual-button");
+  const ritual = document.getElementById("daily-ritual");
+  const icon = document.getElementById("ritual-icon");
+  const label = document.getElementById("ritual-label");
+  const feedback = document.getElementById("ritual-feedback");
   let completed = false;
   try {
     completed = localStorage.getItem(STORAGE_KEYS.ritual) === todayKey;
@@ -590,25 +594,42 @@ function updateRitualButton() {
     showToast(labels.toastStorageUnavailable);
   }
   button.setAttribute("aria-pressed", String(completed));
-  button.textContent = completed ? labels.ritualDone : labels.ritualButton;
-  button.classList.toggle("bg-lime", completed);
-  button.classList.toggle("text-ink", completed);
+  button.classList.toggle("ritual-button-done", completed);
+  ritual.classList.toggle("ritual-complete", completed);
+  icon.textContent = completed ? "✓" : "○";
+  label.textContent = (completed ? labels.ritualDone : labels.ritualButton).replace(/^[✓○]\s*/, "");
+  feedback.textContent = completed ? labels.ritualDoneDescription : "";
+  feedback.classList.toggle("hidden", !completed);
 }
 
 function toggleRitual() {
   const button = document.getElementById("ritual-button");
+  let completed;
   try {
-    const completed = localStorage.getItem(STORAGE_KEYS.ritual) === todayKey;
+    completed = localStorage.getItem(STORAGE_KEYS.ritual) !== todayKey;
     if (completed) {
-      localStorage.removeItem(STORAGE_KEYS.ritual);
-      showToast(labels.toastRitualUnchecked);
-    } else {
       localStorage.setItem(STORAGE_KEYS.ritual, todayKey);
-      showToast(labels.toastRitualDone);
+    } else {
+      localStorage.removeItem(STORAGE_KEYS.ritual);
     }
-    updateRitualButton();
   } catch (error) {
     showToast(labels.toastRitualSaveError);
+    return;
+  }
+  updateRitualButton();
+  showToast(completed ? labels.toastRitualDone : labels.toastRitualUnchecked);
+  if (completed && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const ritual = document.getElementById("daily-ritual");
+    const icon = document.getElementById("ritual-icon");
+    ritual.classList.remove("ritual-celebrate");
+    icon.classList.remove("ritual-icon-pop");
+    void ritual.offsetWidth;
+    ritual.classList.add("ritual-celebrate");
+    icon.classList.add("ritual-icon-pop");
+    window.setTimeout(() => {
+      ritual.classList.remove("ritual-celebrate");
+      icon.classList.remove("ritual-icon-pop");
+    }, 900);
   }
 }
 

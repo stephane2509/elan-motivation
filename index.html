@@ -15,7 +15,7 @@
   <link rel="icon" href="./assets/icons/elan.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./assets/icons/elan-192.png">
   <link rel="stylesheet" href="./assets/css/style.css">
-  <script type="module" src="./src/js/app.js?v=6"></script>
+  <script type="module" src="./src/js/app.js?v=7"></script>
 </head>
 <body class="bg-paper font-sans text-ink antialiased selection:bg-lime selection:text-ink pb-20 md:pb-0">
   <header class="sticky top-0 z-30 border-b border-ink/5 bg-paper/85 backdrop-blur-xl">
@@ -147,12 +147,16 @@
           <p class="mt-2 text-[11px] leading-5 text-white/40" data-i18n="notificationsPrivacy">Tu peux arrêter les rappels quand tu veux. Aucun compte n'est nécessaire.</p>
         </div>
 
-        <div id="daily-ritual" class="mt-8 flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div id="daily-ritual" class="mt-8 flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 transition-colors duration-500 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div>
             <p class="text-sm font-bold" data-i18n="ritualTitle">Ton petit rituel du jour</p>
             <p class="mt-1 text-xs text-white/55" data-i18n="ritualDescription">Une minute pour toi, c'est déjà beaucoup.</p>
+            <p id="ritual-feedback" class="mt-2 hidden text-xs font-semibold text-lime" aria-live="polite"></p>
           </div>
-          <button id="ritual-button" class="inline-flex items-center justify-center gap-2 self-start rounded-full border border-lime/50 px-4 py-2.5 text-xs font-bold text-lime transition hover:bg-lime hover:text-ink sm:self-auto" type="button" aria-pressed="false"></button>
+          <button id="ritual-button" class="inline-flex items-center justify-center gap-2 self-start rounded-full border border-lime/50 px-4 py-2.5 text-xs font-bold text-lime transition-all duration-300 hover:-translate-y-0.5 hover:bg-lime hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime sm:self-auto" type="button" aria-pressed="false">
+            <span id="ritual-icon" class="ritual-icon" aria-hidden="true">○</span>
+            <span id="ritual-label">J'ai pris ce moment</span>
+          </button>
         </div>
 
         <div id="date-navigation" class="mt-8 hidden flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5">
@@ -171,9 +175,11 @@
         </div>
         <p class="max-w-sm text-sm leading-6 text-muted" data-i18n="historyDescription">Retrouve les mots qui t'ont accompagné depuis ton premier jour avec Élan.</p>
       </div>
-      <div id="history-list" class="mt-8 grid gap-4 md:grid-cols-2" aria-live="polite"></div>
-      <button id="load-older" class="mt-6 rounded-full border border-ink/10 bg-white px-5 py-3 text-xs font-bold text-ink transition hover:border-moss hover:text-moss" type="button" data-i18n="historyLoad">Remonter dans mon histoire</button>
-      <p id="empty-history" class="mt-5 hidden text-sm text-muted" data-i18n="historyEmpty">Ton histoire commence aujourd'hui. La pensée du jour y trouvera sa place demain.</p>
+      <div class="journal-book mt-8 max-w-4xl p-3 sm:p-5">
+        <div id="history-list" class="grid gap-3" aria-live="polite"></div>
+        <button id="load-older" class="mt-5 rounded-full border border-ink/10 bg-white px-5 py-3 text-xs font-bold text-ink transition hover:border-moss hover:text-moss" type="button" data-i18n="historyLoad">Remonter dans mon histoire</button>
+        <p id="empty-history" class="mt-2 hidden rounded-2xl bg-white/70 px-6 py-8 text-sm text-muted" data-i18n="historyEmpty">Ton histoire commence aujourd'hui. La pensée du jour y trouvera sa place demain.</p>
+      </div>
     </section>
 
     <section id="favoris" class="scroll-mt-24 border-t border-ink/10 bg-white/60 px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
