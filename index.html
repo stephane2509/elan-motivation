@@ -15,7 +15,7 @@
   <link rel="icon" href="./assets/icons/elan.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./assets/icons/elan-192.png">
   <link rel="stylesheet" href="./assets/css/style.css">
-  <script type="module" src="./src/js/app.js?v=7"></script>
+  <script type="module" src="./src/js/app.js?v=8"></script>
 </head>
 <body class="bg-paper font-sans text-ink antialiased selection:bg-lime selection:text-ink pb-20 md:pb-0">
   <header class="sticky top-0 z-30 border-b border-ink/5 bg-paper/85 backdrop-blur-xl">
@@ -107,12 +107,12 @@
     <section id="citation" class="quote-section relative isolate scroll-mt-20 overflow-hidden px-5 py-16 text-white sm:px-8 sm:py-24 lg:px-12">
       <div class="quote-glow pointer-events-none absolute -right-40 -top-40 -z-10 h-[28rem] w-[28rem] rounded-full" aria-hidden="true"></div>
       <div class="mx-auto max-w-5xl">
-        <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <div>
             <p id="quote-heading" class="text-xs font-bold uppercase tracking-[0.2em] text-lime">Ta pensée du jour</p>
             <time id="quote-date" class="mt-2 block text-sm capitalize text-white/55"></time>
           </div>
-          <span id="quote-category" class="max-w-[72%] rounded-full border border-white/15 px-3.5 py-2 text-right text-xs font-semibold leading-5 text-white/75 sm:max-w-none"></span>
+          <div id="quote-category" class="flex max-w-full flex-wrap gap-2 sm:justify-end"></div>
         </div>
         <div class="mt-12 max-w-4xl">
           <span class="font-serif text-6xl leading-none text-lime" aria-hidden="true" data-i18n="quoteOpen">“</span>
@@ -127,6 +127,23 @@
           </div>
           <p id="quote-status" class="text-xs font-medium text-white/55" role="status" aria-live="polite">À garder près de soi.</p>
         </div>
+
+        <dialog id="share-dialog" class="share-dialog" aria-labelledby="share-dialog-title">
+          <div class="share-dialog-panel" dir="auto">
+            <div class="flex items-center justify-between gap-4">
+              <h2 id="share-dialog-title" class="text-lg font-bold text-ink" data-i18n="shareCardHeading">Ta pensée, prête à partager</h2>
+              <button id="share-dialog-close" class="grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink/60 transition hover:bg-ink/5 hover:text-ink focus-visible:outline-2 focus-visible:outline-moss" type="button" aria-label="Fermer" data-i18n-aria-label="close"><span aria-hidden="true">×</span></button>
+            </div>
+            <p id="share-image-status" class="mt-2 text-sm leading-6 text-muted" role="status" aria-live="polite"></p>
+            <div class="share-preview mt-4">
+              <img id="share-image-preview" alt="Carte Élan avec la pensée du jour">
+            </div>
+            <div class="mt-5 flex flex-wrap justify-end gap-3">
+              <button id="share-image" class="hidden rounded-full bg-moss px-5 py-3 text-sm font-bold text-white transition hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss" type="button" data-i18n="shareImage">Partager l'image</button>
+              <button id="download-image" class="rounded-full border border-ink/15 px-5 py-3 text-sm font-bold text-ink transition hover:border-moss hover:text-moss focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss" type="button" data-i18n="downloadImage">Télécharger l'image</button>
+            </div>
+          </div>
+        </dialog>
 
         <div id="notification-panel" class="notification-panel mt-8 hidden rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5">
           <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">

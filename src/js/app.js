@@ -4,7 +4,7 @@ import {
   generateLocalizedQuote,
   getTranslations,
   resolveLanguage
-} from "./i18n.js?v=7";
+} from "./i18n.js?v=8";
 
 const DAY_MS = 86400000;
 const HISTORY_PAGE_SIZE = 8;
@@ -31,6 +31,9 @@ let language = readPreferredLanguage();
 let labels = getTranslations(language);
 const notificationApi = document.querySelector('meta[name="elan-notifications-api"]').content.trim().replace(/\/+$/, "");
 let toastTimer;
+let shareImageBlob;
+let shareImageFile;
+let shareImageUrl;
 
 applyTranslations(language);
 
@@ -387,7 +390,13 @@ function renderSelectedQuote() {
   document.getElementById("quote-heading").textContent = isToday ? labels.quoteToday : labels.quotePast;
   dateElement.textContent = formatLongDate(selectedDate);
   dateElement.dateTime = quote.dateKey;
-  document.getElementById("quote-category").textContent = quote.category;
+  const categoryElement = document.getElementById("quote-category");
+  categoryElement.replaceChildren(...quote.category.split(" · ").map((category) => {
+    const tag = document.createElement("span");
+    tag.className = "max-w-full break-words rounded-full border border-white/15 bg-white/[0.03] px-3 py-1.5 text-xs font-semibold leading-5 text-white/75";
+    tag.textContent = category;
+    return tag;
+  }));
   quoteText.textContent = quote.text;
   quoteText.classList.remove("quote-enter");
   void quoteText.offsetWidth;
@@ -567,17 +576,179 @@ async function copyQuote() {
 
 async function shareQuote() {
   const quote = quoteFor(selectedDate);
-  if (!navigator.share) {
-    await copyQuote();
+  const triggerButton = document.getElementById("share-quote");
+  triggerButton.disabled = true;
+  try {
+    shareImageBlob = await createShareCard(quote);
+    shareImageFile = new File([shareImageBlob], `elan-thought-${quote.dateKey}.png`, { type: "image/png" });
+    let canShareImage = false;
+    if (typeof navigator.share === "function" && typeof navigator.canShare === "function") {
+      try {
+        canShareImage = navigator.canShare({ files: [shareImageFile] });
+      } catch (error) {
+        console.warn("La vérification du partage d'image a échoué :", error);
+      }
+    }
+    const preview = document.getElementById("share-image-preview");
+    preview.alt = labels.shareCardAlt;
+    if (shareImageUrl) URL.revokeObjectURL(shareImageUrl);
+    shareImageUrl = URL.createObjectURL(shareImageBlob);
+    preview.src = shareImageUrl;
+    document.getElementById("share-image").classList.toggle("hidden", !canShareImage);
+    document.getElementById("share-image-status").textContent =
+      canShareImage ? "" : labels.shareImageFallback;
+    document.getElementById("share-dialog").showModal();
+  } catch (error) {
+    console.error("Impossible de préparer la carte à partager :", error);
+    showToast(labels.toastShareError);
+  } finally {
+    triggerButton.disabled = false;
+  }
+}
+
+function wrapShareText(context, text, maxWidth) {
+  const lines = [];
+  let line = "";
+  for (const word of text.split(/\s+/u)) {
+    const candidate = line ? `${line} ${word}` : word;
+    if (line && context.measureText(candidate).width > maxWidth) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = candidate;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+async function createShareCard(quote) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1350;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Canvas 2D context is unavailable");
+
+  const background = context.createLinearGradient(0, 0, 1080, 1350);
+  background.addColorStop(0, "#1b342e");
+  background.addColorStop(0.55, "#24453a");
+  background.addColorStop(1, "#142b25");
+  context.fillStyle = background;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+
+  const glow = context.createRadialGradient(860, 290, 15, 860, 290, 600);
+  glow.addColorStop(0, "rgba(255, 200, 107, 0.22)");
+  glow.addColorStop(1, "rgba(255, 200, 107, 0)");
+  context.fillStyle = glow;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+
+  context.strokeStyle = "rgba(255, 255, 255, 0.08)";
+  context.lineWidth = 2;
+  context.beginPath();
+  context.arc(1030, 305, 230, 0.65, 4.8);
+  context.stroke();
+  context.beginPath();
+  context.arc(1030, 305, 270, 0.65, 4.8);
+  context.stroke();
+
+  context.fillStyle = "#ffc86b";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.direction = language === "ar" ? "rtl" : "ltr";
+  context.font = "700 43px Georgia, 'Times New Roman', serif";
+  context.fillText("élan.", 540, 142);
+  context.fillStyle = "rgba(255, 248, 241, 0.72)";
+  context.font = "600 21px 'Segoe UI', Arial, sans-serif";
+  context.fillText(toDateKey(selectedDate) === todayKey ? labels.quoteToday : labels.quotePast, 540, 258);
+  context.fillStyle = "rgba(255, 248, 241, 0.56)";
+  context.font = "400 24px 'Segoe UI', Arial, sans-serif";
+  context.fillText(formatLongDate(selectedDate), 540, 304);
+
+  context.fillStyle = "rgba(255, 200, 107, 0.88)";
+  context.font = "400 120px Georgia, 'Times New Roman', serif";
+  context.fillText(labels.quoteOpen.trim() || "“", 540, 425);
+
+  let fontSize = 58;
+  let quoteLines;
+  let lineHeight;
+  do {
+    context.font = `italic ${fontSize}px Georgia, 'Times New Roman', serif`;
+    quoteLines = wrapShareText(context, quote.text, 830);
+    lineHeight = fontSize * 1.38;
+    if (quoteLines.length * lineHeight <= 485 || fontSize <= 38) break;
+    fontSize -= 2;
+  } while (fontSize >= 38);
+
+  context.fillStyle = "#fff8f1";
+  context.font = `italic ${fontSize}px Georgia, 'Times New Roman', serif`;
+  const quoteStart = 495 + (485 - quoteLines.length * lineHeight) / 2 + lineHeight / 2;
+  quoteLines.forEach((line, index) => {
+    context.fillText(line, 540, quoteStart + index * lineHeight, 850);
+  });
+
+  context.fillStyle = "rgba(255, 200, 107, 0.9)";
+  context.font = "600 24px 'Segoe UI', Arial, sans-serif";
+  const categoryLines = wrapShareText(context, quote.category, 850);
+  categoryLines.slice(0, 2).forEach((line, index) => {
+    context.fillText(line, 540, 1055 + index * 34);
+  });
+
+  context.fillStyle = "#ffc86b";
+  context.font = "700 25px 'Segoe UI', Arial, sans-serif";
+  context.fillText(quote.author, 540, 1160);
+
+  context.strokeStyle = "rgba(255, 255, 255, 0.2)";
+  context.beginPath();
+  context.moveTo(420, 1220);
+  context.lineTo(660, 1220);
+  context.stroke();
+  context.fillStyle = "rgba(255, 248, 241, 0.58)";
+  context.font = "500 20px 'Segoe UI', Arial, sans-serif";
+  context.fillText(labels.shareCardFooter, 540, 1270);
+
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error("The browser could not export the share card"));
+    }, "image/png");
+  });
+}
+
+async function shareQuoteImage() {
+  if (!shareImageFile) {
+    showToast(labels.toastShareError);
     return;
   }
   try {
     await navigator.share({
       title: labels.headerCta + " — Élan",
-      text: quoteToShare(quote)
+      text: quoteToShare(quoteFor(selectedDate)),
+      files: [shareImageFile]
     });
+    document.getElementById("share-dialog").close();
   } catch (error) {
     if (error.name !== "AbortError") showToast(labels.toastShareError);
+  }
+}
+
+function downloadShareImage() {
+  if (!shareImageBlob || !shareImageFile) {
+    showToast(labels.toastShareError);
+    return;
+  }
+  try {
+    const url = URL.createObjectURL(shareImageBlob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = shareImageFile.name;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(labels.toastImageDownloaded);
+  } catch (error) {
+    console.error("Impossible de télécharger la carte à partager :", error);
+    showToast(labels.toastShareError);
   }
 }
 
@@ -952,6 +1123,18 @@ document.getElementById("back-today").addEventListener("click", () => selectDate
 document.getElementById("favorite-quote").addEventListener("click", toggleFavorite);
 document.getElementById("copy-quote").addEventListener("click", copyQuote);
 document.getElementById("share-quote").addEventListener("click", shareQuote);
+const shareDialog = document.getElementById("share-dialog");
+document.getElementById("share-dialog-close").addEventListener("click", () => shareDialog.close());
+shareDialog.addEventListener("click", (event) => {
+  if (event.target === shareDialog) shareDialog.close();
+});
+shareDialog.addEventListener("close", () => {
+  if (shareImageUrl) URL.revokeObjectURL(shareImageUrl);
+  shareImageUrl = null;
+  document.getElementById("share-image-preview").removeAttribute("src");
+});
+document.getElementById("share-image").addEventListener("click", shareQuoteImage);
+document.getElementById("download-image").addEventListener("click", downloadShareImage);
 document.getElementById("ritual-button").addEventListener("click", toggleRitual);
 
 document.getElementById("history-list").addEventListener("click", (event) => {
