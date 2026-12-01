@@ -721,8 +721,6 @@ async function shareQuoteImage() {
   }
   try {
     await navigator.share({
-      title: labels.headerCta + " — Élan",
-      text: quoteToShare(quoteFor(selectedDate)),
       files: [shareImageFile]
     });
     document.getElementById("share-dialog").close();
