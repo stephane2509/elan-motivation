@@ -4,7 +4,7 @@ import {
   generateLocalizedQuote,
   getTranslations,
   resolveLanguage
-} from "./i18n.js?v=8";
+} from "./i18n.js?v=10";
 
 const DAY_MS = 86400000;
 const HISTORY_PAGE_SIZE = 8;

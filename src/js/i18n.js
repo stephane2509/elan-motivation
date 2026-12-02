@@ -1,4 +1,4 @@
-import { quoteThemes } from "./reflections.js";
+import { quoteThemes } from "./reflection-corpus.js?v=1";
 
 const translations = {
   fr: {
@@ -51,7 +51,8 @@ const translations = {
     notificationsDenied: "Les notifications sont bloquées. Tu peux les autoriser dans les réglages de ton navigateur.",
     notificationsError: "Impossible d'activer les rappels pour le moment. Réessaie dans un instant.",
     notificationsNotReady: "Les rappels quotidiens ne sont pas encore configurés.",
-    notificationTitle: "Ton petit élan du jour", notificationBody: "Une nouvelle journée, une nouvelle possibilité."
+    notificationTitle: "Ton petit élan du jour", notificationBody: "Une nouvelle journée, une nouvelle possibilité.",
+    notificationRead: "Lire la pensée"
   },
   en: {
     navToday: "Today", navHistory: "Journal", navFavorites: "Saved",
@@ -104,7 +105,8 @@ const translations = {
     notificationsError: "Reminders couldn't be enabled right now. Please try again.",
     notificationsNotReady: "Daily reminders haven't been set up yet.",
     notificationTitle: "A little momentum for today",
-    notificationBody: "A new day is a new possibility."
+    notificationBody: "A new day is a new possibility.",
+    notificationRead: "Read today's thought"
   },
   es: {
     navToday: "Hoy", navHistory: "Historial", navFavorites: "Favoritos",
@@ -157,7 +159,8 @@ const translations = {
     notificationsError: "No se pudieron activar los recordatorios. Inténtalo de nuevo.",
     notificationsNotReady: "Los recordatorios diarios aún no están configurados.",
     notificationTitle: "Un pequeño impulso para hoy",
-    notificationBody: "Un nuevo día trae una nueva posibilidad."
+    notificationBody: "Un nuevo día trae una nueva posibilidad.",
+    notificationRead: "Leer la reflexión"
   },
   it: {
     navToday: "Oggi", navHistory: "Diario", navFavorites: "Preferiti",
@@ -210,7 +213,8 @@ const translations = {
     notificationsError: "Impossibile attivare i promemoria. Riprova tra poco.",
     notificationsNotReady: "I promemoria quotidiani non sono ancora configurati.",
     notificationTitle: "Un piccolo slancio per oggi",
-    notificationBody: "Un nuovo giorno, una nuova possibilità."
+    notificationBody: "Un nuovo giorno, una nuova possibilità.",
+    notificationRead: "Leggi il pensiero"
   },
   de: {
     navToday: "Heute", navHistory: "Verlauf", navFavorites: "Favoriten",
@@ -263,7 +267,8 @@ const translations = {
     notificationsError: "Erinnerungen konnten gerade nicht aktiviert werden. Bitte versuche es erneut.",
     notificationsNotReady: "Tägliche Erinnerungen sind noch nicht eingerichtet.",
     notificationTitle: "Ein wenig Auftrieb für heute",
-    notificationBody: "Ein neuer Tag bringt eine neue Möglichkeit."
+    notificationBody: "Ein neuer Tag bringt eine neue Möglichkeit.",
+    notificationRead: "Gedanken lesen"
   },
   ar: {
     navToday: "اليوم", navHistory: "اليوميات", navFavorites: "المحفوظات",
@@ -316,7 +321,8 @@ const translations = {
     notificationsError: "تعذر تفعيل التذكيرات الآن. حاول مرة أخرى بعد قليل.",
     notificationsNotReady: "لم تُعَدّ التذكيرات اليومية بعد.",
     notificationTitle: "دفعة صغيرة لهذا اليوم",
-    notificationBody: "يوم جديد يعني فرصة جديدة."
+    notificationBody: "يوم جديد يعني فرصة جديدة.",
+    notificationRead: "اقرأ الفكرة"
   },
   pt: {
     navToday: "Hoje", navHistory: "Histórico", navFavorites: "Favoritos",
@@ -369,7 +375,8 @@ const translations = {
     notificationsError: "Não foi possível ativar os lembretes. Tenta novamente daqui a pouco.",
     notificationsNotReady: "Os lembretes diários ainda não estão configurados.",
     notificationTitle: "Um pequeno incentivo para hoje",
-    notificationBody: "Um novo dia traz uma nova possibilidade."
+    notificationBody: "Um novo dia traz uma nova possibilidade.",
+    notificationRead: "Ler a reflexão"
   }
 };
 
@@ -585,19 +592,16 @@ export function generateLocalizedQuote(date, language) {
   const dictionary = getTranslations(code);
   const themes = quoteThemes[code];
   const day = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
-  let cycle = Math.abs(day);
-  const phrasePools = [0, 1, 2].map((position) => themes.flatMap((theme, themeIndex) =>
-    theme.fragments[position].map((text) => ({ text, themeIndex }))
-  ));
-  const selections = phrasePools.map((pool) => {
-    const selection = pool[cycle % pool.length];
-    cycle = Math.floor(cycle / pool.length);
+  const themeIndex = Math.abs(day) % themes.length;
+  const theme = themes[themeIndex];
+  let combination = Math.floor(Math.abs(day) / themes.length);
+  const selections = theme.fragments.map((pool) => {
+    const selection = pool[combination % pool.length];
+    combination = Math.floor(combination / pool.length);
     return selection;
   });
-  const text = selections.map(({ text: phrase }) => phrase).join(" ");
-  const category = [...new Set(selections.map(({ themeIndex }) => themeIndex))]
-    .map((themeIndex) => themes[themeIndex].category)
-    .join(" · ");
+  const text = selections.join(" ");
+  const category = theme.category;
 
   return {
     dateKey: [
@@ -612,12 +616,15 @@ export function generateLocalizedQuote(date, language) {
 }
 
 export function generateNotificationQuote(date, language) {
-  const dictionary = getTranslations(language);
+  const code = resolveLanguage(language);
+  const dictionary = getTranslations(code);
   const quote = generateLocalizedQuote(date, language);
   return {
-    title: dictionary.notificationTitle,
+    title: quote.category,
     body: quote.text,
     url: "./#citation",
-    language: resolveLanguage(language)
+    language: code,
+    actionTitle: dictionary.notificationRead,
+    dateKey: quote.dateKey
   };
 }
