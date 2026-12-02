@@ -12,7 +12,8 @@ Application web statique en anglais, français, espagnol, italien, allemand, por
 - `assets/icons/` : icônes de l'application et de l'écran d'accueil
 - `src/js/app.js` : citations quotidiennes, historique et favoris
 - `src/js/i18n.js` : traductions, détection et choix de la langue
-- `src/js/reflections.js` et `src/js/reflection-expansions.js` : pensées quotidiennes par langue
+- `src/js/reflection-corpus-*.js` : corpus original de pensées dans les sept langues
+- `src/js/reflection-corpus.js` : validation et assemblage déterministe du corpus
 - `package.json` : commande de génération du CSS
 
 ## Utilisation
@@ -25,7 +26,9 @@ Pour modifier le design et régénérer le CSS Tailwind, installe les dépendanc
 
 ## Citations et historique
 
-Une réflexion originale est générée localement pour chaque date, dans la langue choisie (anglais par défaut), autour de huit thèmes de sagesse et de vie. Elle s'inspire de principes universels sans reprendre de passages bibliques. Chaque pensée associe une idée, un éclairage et une question choisis parmi 40 formulations par langue : cela crée 64 000 combinaisons avant qu'un texte complet puisse revenir, soit environ 175 ans. La même date donne toujours le même texte, sur le site comme dans la notification. À la première visite, la date de départ du journal est enregistrée dans le navigateur. L'historique de chaque personne commence ce jour-là et s'enrichit ensuite au fil des jours ; les favoris, la langue choisie et le rituel sont eux aussi conservés sur son appareil.
+Une réflexion originale est générée localement pour chaque date, dans la langue choisie (anglais par défaut), autour de quatre thèmes : sagesse et temps, argent et abondance, nature humaine, et maîtrise de soi. Les textes s'inspirent de questions universelles de sagesse sans reprendre de passages bibliques ni attribuer de fausses citations. Chaque pensée assemble trois fragments du même thème, choisis parmi 40 formulations pour chaque partie : 4 × 40³ donne 256 000 combinaisons, soit environ 701 ans avant le retour du cycle. Ce nombre garantit l'absence de texte complet identique pendant le cycle, pas l'absence absolue de ressemblances d'idées; aucune réserve finie ne peut être infinie. La même date donne le même texte sur le site et dans les notifications. À la première visite, la date de départ du journal est enregistrée dans le navigateur. L'historique de chaque personne commence ce jour-là et s'enrichit ensuite au fil des jours ; les favoris, la langue choisie et le rituel sont eux aussi conservés sur son appareil.
+
+Les notifications quotidiennes affichent le thème, la pensée, l'icône de la marque et une action pour l'ouvrir. Les navigateurs et systèmes d'exploitation décident eux-mêmes de la présentation finale; l'image et le bouton d'action ne sont donc pas disponibles partout.
 
 ## Rappels quotidiens
 

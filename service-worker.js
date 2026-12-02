@@ -1,15 +1,21 @@
 "use strict";
 
-const CACHE_NAME = "elan-pwa-v9";
+const CACHE_NAME = "elan-pwa-v12";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./assets/css/style.css",
-  "./src/js/app.js?v=9",
-  "./src/js/i18n.js?v=8",
-  "./src/js/reflections.js",
-  "./src/js/reflection-expansions.js",
+  "./src/js/app.js?v=12",
+  "./src/js/i18n.js?v=10",
+  "./src/js/reflection-corpus.js?v=1",
+  "./src/js/reflection-corpus-fr.js?v=1",
+  "./src/js/reflection-corpus-en.js?v=1",
+  "./src/js/reflection-corpus-es.js?v=1",
+  "./src/js/reflection-corpus-it.js?v=1",
+  "./src/js/reflection-corpus-de.js?v=1",
+  "./src/js/reflection-corpus-ar.js?v=1",
+  "./src/js/reflection-corpus-pt.js?v=1",
   "./assets/icons/elan.svg",
   "./assets/icons/elan-192.png",
   "./assets/icons/elan-512.png"
@@ -34,14 +40,31 @@ self.addEventListener("push", (event) => {
   const title = typeof message.title === "string" ? message.title : "Élan";
   const body = typeof message.body === "string" ? message.body : "Un nouveau jour, une nouvelle possibilité.";
   const url = typeof message.url === "string" ? message.url : "./#citation";
+  const language = typeof message.language === "string" && /^[a-z]{2}(?:-[a-z]{2})?$/i.test(message.language)
+    ? message.language
+    : "en";
+  const actionTitle = typeof message.actionTitle === "string" ? message.actionTitle : "Read today's thought";
+  const icon = new URL("./assets/icons/elan-192.png", self.registration.scope).href;
 
   event.waitUntil(self.registration.showNotification(title, {
     body,
-    icon: "./assets/icons/elan-192.png",
-    badge: "./assets/icons/elan-192.png",
+    icon,
+    badge: icon,
+    image: new URL("./assets/icons/elan-512.png", self.registration.scope).href,
+    lang: language,
+    dir: language === "ar" ? "rtl" : "ltr",
+    timestamp: Date.now(),
+    actions: [{
+      action: "read-thought",
+      title: actionTitle,
+      icon
+    }],
     tag: "elan-daily-thought",
     renotify: false,
-    data: { url }
+    data: {
+      url,
+      dateKey: typeof message.dateKey === "string" ? message.dateKey : ""
+    }
   }));
 });
 
